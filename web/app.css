@@ -116,6 +116,18 @@ h1, h2, h3, p, ul, ol, dl { margin: 0; }
 .thumb.large { width: 76px; height: 76px; border-radius: 20px; }
 .thumb.large .art { width: 64px; height: 64px; }
 
+/* ---------- 有氧：类型选择 ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: block; padding: 9px 16px; border-radius: 999px; background: var(--fill);
+  font-size: 15px; font-weight: 600; transition: transform 0.16s var(--ease-out), background-color 0.16s, color 0.16s;
+}
+.chip:active span { transform: scale(0.95); }
+.chip input:checked + span { background: var(--ink); color: var(--on-ink); }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* ---------- 按钮 ---------- */
 .button {
   display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -133,6 +145,7 @@ h1, h2, h3, p, ul, ol, dl { margin: 0; }
 .button:disabled:active { transform: none; }
 .link { background: none; border: 0; padding: 8px 0; color: var(--accent-text); font-weight: 600; }
 .stack { display: grid; gap: 10px; margin-top: 20px; }
+.cardio-link { display: block; margin: 6px auto 0; padding: 10px 16px; text-align: center; }
 /* 悬浮按钮：后面垫一层渐变到背景色的底，滚动时内容在按钮上方淡出，不和按钮叠在一起 */
 .bottom-action {
   position: sticky; bottom: calc(var(--tabbar) + var(--safe-bottom));

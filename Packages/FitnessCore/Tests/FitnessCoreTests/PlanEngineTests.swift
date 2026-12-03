@@ -101,10 +101,20 @@ import Testing
     }
 
     @Test func dumbbellIncreasesBy5() throws {
-        let history = [workout("B", day: 1, sets("Dumbbell_Bench_Press", [12, 12, 12], weight: 20))]
-        let bench = try target(PlanEngine.next(catalog: catalog, history: history + [workout("A", day: 2)]), "Dumbbell_Bench_Press")
+        let history = [workout("B", day: 1, sets("Stiff-Legged_Dumbbell_Deadlift", [12, 12, 12], weight: 20))]
+        let bench = try target(PlanEngine.next(catalog: catalog, history: history + [workout("A", day: 2)]), "Stiff-Legged_Dumbbell_Deadlift")
         #expect(bench.weightLb == 25)
         #expect(bench.suggestIncrease)
+    }
+
+    @Test func heavierFirstSetUsesWorkingWeight() throws {
+        let mixed = [70.0, 55, 55].enumerated().map {
+            HistorySet(exerciseId: "Leg_Press", setIndex: $0.offset, value: 12, weightLb: $0.element)
+        }
+        let history = [workout("A", day: 1, mixed), workout("B", day: 3)]
+        let legPress = try target(PlanEngine.next(catalog: catalog, history: history), "Leg_Press")
+        #expect(legPress.weightLb == 65)
+        #expect(legPress.suggestIncrease)
     }
 
     @Test func bodyweightNeverSuggestsIncrease() throws {

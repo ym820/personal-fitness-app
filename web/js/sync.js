@@ -1,4 +1,5 @@
 import { mergeWorkouts, sameWorkouts } from './merge.js';
+import { validCardio } from './cardio.js';
 
 const FILE = 'workouts.json';
 
@@ -119,7 +120,8 @@ const validWorkout = w =>
   typeof w.date === 'string' && Number.isFinite(Date.parse(w.date)) &&
   isNumber(w.durationSeconds) &&
   typeof w.templateId === 'string' &&
-  Array.isArray(w.sets) && w.sets.every(validSet);
+  Array.isArray(w.sets) && w.sets.every(validSet) &&
+  validCardio(w.cardio);
 
 function errorFor(response) {
   const { status, headers } = response;

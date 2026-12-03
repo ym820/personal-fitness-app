@@ -16,6 +16,9 @@ export function duration(seconds) {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
+/** 秒数 → 分钟，取整 */
+export const minutes = seconds => Math.round(seconds / 60);
+
 /** 估算时长，取整到 5 分钟 */
 export const approxMinutes = seconds => `约 ${Math.max(5, Math.round(seconds / 60 / 5) * 5)} 分钟`;
 

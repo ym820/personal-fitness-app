@@ -28,6 +28,13 @@ test('和最后一次训练交替', () => {
   assert.equal(nextTemplateId([workout('A', 1), workout('B', 3)]), 'A');
 });
 
+test('有氧不影响 A / B 交替', () => {
+  const cardio = { ...workout('A', 5), templateId: 'cardio' };
+  assert.equal(nextTemplateId([workout('A', 1), cardio]), 'B');
+  assert.equal(nextTemplateId([workout('B', 1), cardio]), 'A');
+  assert.equal(nextTemplateId([cardio]), 'A');
+});
+
 test('按日期找最后一次，不按数组顺序', () => {
   assert.equal(nextTemplateId([workout('B', 5), workout('A', 1), workout('B', 3)]), 'A');
 });
@@ -74,10 +81,17 @@ test('提前结束（组数不够）不加重', () => {
 });
 
 test('哑铃加 5 lb', () => {
-  const history = [workout('B', 1, sets('Dumbbell_Bench_Press', [12, 12, 12], 20)), workout('A', 2)];
-  const bench = target(nextWorkout(catalog, history), 'Dumbbell_Bench_Press');
+  const history = [workout('B', 1, sets('Stiff-Legged_Dumbbell_Deadlift', [12, 12, 12], 20)), workout('A', 2)];
+  const bench = target(nextWorkout(catalog, history), 'Stiff-Legged_Dumbbell_Deadlift');
   assert.equal(bench.weightLb, 25);
   assert.equal(bench.suggestIncrease, true);
+});
+
+test('第一组更重时按大多数组的重量算', () => {
+  const mixed = [70, 55, 55].map((weightLb, setIndex) => ({ exerciseId: 'Leg_Press', setIndex, value: 12, weightLb }));
+  const legPress = target(nextWorkout(catalog, [workout('A', 1, mixed), workout('B', 3)]), 'Leg_Press');
+  assert.equal(legPress.weightLb, 65);
+  assert.equal(legPress.suggestIncrease, true);
 });
 
 test('自重动作不提示加重', () => {
@@ -87,7 +101,7 @@ test('自重动作不提示加重', () => {
   assert.equal(crunches.suggestIncrease, false);
 });
 
-test('用最近一次训练里最重的一组', () => {
+test('用最近一次训练，按大多数组的重量', () => {
   const history = [
     workout('A', 1, sets('Leg_Press', [12, 12, 12], 200)),
     workout('A', 5, [
