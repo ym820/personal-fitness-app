@@ -43,7 +43,7 @@
       "慢慢回来，配重片不要碰到底"
     ],
     "unit": "reps",
-    "increment": 10
+    "increment": 5
   },
   {
     "id": "Wide-Grip_Lat_Pulldown",
@@ -67,7 +67,7 @@
       "慢慢放回，手臂伸直"
     ],
     "unit": "reps",
-    "increment": 10
+    "increment": 5
   },
   {
     "id": "Dumbbell_Shoulder_Press",
@@ -161,7 +161,7 @@
       "慢慢放回，上身不要前后晃"
     ],
     "unit": "reps",
-    "increment": 10
+    "increment": 5
   },
   {
     "id": "Dumbbell_Bench_Press",
@@ -393,7 +393,7 @@
       "慢慢放回，配重片不要碰到底"
     ],
     "unit": "reps",
-    "increment": 10
+    "increment": 5
   },
   {
     "id": "Side_Lateral_Raise",
@@ -462,7 +462,7 @@
       "慢慢打开，感到胸部拉伸"
     ],
     "unit": "reps",
-    "increment": 10
+    "increment": 5
   },
   {
     "id": "Pushups",
@@ -531,7 +531,7 @@
       "慢慢放回到手臂伸直"
     ],
     "unit": "reps",
-    "increment": 10
+    "increment": 5
   },
   {
     "id": "Bent_Over_Two-Dumbbell_Row",
@@ -646,7 +646,7 @@
       "慢慢回到小臂与地面平行"
     ],
     "unit": "reps",
-    "increment": 10
+    "increment": 5
   },
   {
     "id": "Cable_Crunch",
