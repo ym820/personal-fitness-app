@@ -2,7 +2,7 @@ import { html } from '../dom.js';
 import { isWeighted } from '../catalog.js';
 import { WorkoutFlow } from '../flow.js';
 import * as F from '../format.js';
-import { confirmSheet, stats, thumb } from './common.js';
+import { confirmSheet, fitLength, mountSteppers, stats, stepper, thumb } from './common.js';
 import { elapsedSeconds, isPaused, pauseSession, resumeSession } from '../session.js';
 
 /** 新的进行中训练。id 在开始时就定下，结束时用它存记录，重复结束也只有一条 */
@@ -179,18 +179,7 @@ function setScreen(app, session, flow) {
         store.saveSession({ ...session, draft: { value: input('value').value, weight: input('weight')?.value } });
       };
 
-      for (const box of root.querySelectorAll('[data-stepper]')) {
-        const field = box.querySelector('input');
-        const step = Number(box.dataset.step);
-        for (const button of box.querySelectorAll('[data-delta]')) {
-          button.addEventListener('click', () => {
-            const current = Number(field.value) || 0;
-            field.value = F.inputNumber(Math.max(0, current + step * Number(button.dataset.delta)));
-            saveDraft();
-          });
-        }
-        field.addEventListener('input', saveDraft);
-      }
+      mountSteppers(root, saveDraft);
       refreshButton();
 
       done.addEventListener('click', () => {
@@ -206,24 +195,6 @@ function setScreen(app, session, flow) {
     },
   };
 }
-
-function stepper(name, label, note, text, step, unit, inputmode) {
-  return html`
-    <div class="dial" data-stepper data-step="${step}">
-      <div class="dial-label"><span>${label}</span><span>${note}</span></div>
-      <div class="dial-row">
-        <label class="dial-value">
-          <input name="${name}" inputmode="${inputmode}" value="${text}" placeholder="0" aria-label="${label}" style="--len: ${fitLength(text)}">
-          <span>${unit}</span>
-        </label>
-        <button class="round" data-delta="-1" aria-label="减少${label}">−</button>
-        <button class="round" data-delta="1" aria-label="增加${label}">+</button>
-      </div>
-    </div>`;
-}
-
-/** 输入框按数字位数变宽，单位紧跟在数字后面 */
-const fitLength = text => Math.max(1, String(text).length);
 
 /** 休息圆环的周长，半径 132、画布 290 */
 const RING = 2 * Math.PI * 132;

@@ -1,5 +1,5 @@
 /** 每个页面在第几层：标签页是 0，从标签页点进去的是 1 */
-const DEPTH = { today: 0, library: 0, history: 0, exercise: 1, settings: 1, workout: 1, done: 1 };
+const DEPTH = { today: 0, library: 0, history: 0, exercise: 1, settings: 1, workout: 1, done: 1, cardio: 1 };
 
 const section = hash => (hash || '#/today').split('/')[1] ?? '';
 

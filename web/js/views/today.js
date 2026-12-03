@@ -4,12 +4,13 @@ import { estimatedDurationSeconds, nextWorkout, totalSets } from '../plan.js';
 import * as F from '../format.js';
 import { index2, stats, templateName, thumb } from './common.js';
 import { startSession } from './workout.js';
+import { isCardio } from '../cardio.js';
 
 export function todayView(app) {
   const { catalog, store } = app;
   const done = store.visibleWorkouts();
   const workout = nextWorkout(catalog, done);
-  const last = done.reduce((a, w) => (!a || Date.parse(w.date) > Date.parse(a.date) ? w : a), null);
+  const last = done.filter(w => !isCardio(w)).reduce((a, w) => (!a || Date.parse(w.date) > Date.parse(a.date) ? w : a), null);
   const rest = catalog.plan.restSeconds;
   const minutes = Math.max(5, Math.round(estimatedDurationSeconds(workout, rest) / 60 / 5) * 5);
 
@@ -25,6 +26,7 @@ export function todayView(app) {
       <p class="section-footer">每组之间休息 ${rest} 秒。所有组都做到最高次数，下次自动加重。</p>
       <div class="bottom-action">
         <button class="button primary" data-action="start">${store.loadSession() ? '继续训练' : '开始训练'}<span class="dot" aria-hidden="true">→</span></button>
+        <a class="link cardio-link" href="#/cardio">今天只做有氧</a>
       </div>`,
     mount(root) {
       root.querySelector('[data-action=start]').addEventListener('click', () => {

@@ -92,11 +92,20 @@ test('记录里的字段值不对（日期写坏、组缺少重量）：报错�
   const badDate = { ...w('a', 1), date: '昨天' };
   const badSet = { ...w('b', 1), sets: [{ exerciseId: 'Leg_Press', setIndex: 0, value: 12 }] };
   const badDuration = { ...w('c', 1), durationSeconds: '30' };
-  for (const bad of [badDate, badSet, badDuration]) {
+  const badCardio = { ...w('d', 1), templateId: 'cardio', cardio: { type: 'bike', distanceMi: '3' } };
+  for (const bad of [badDate, badSet, badDuration, badCardio]) {
     const gh = fakeGitHub({ text: fileText([bad]) });
     await assert.rejects(run(gh, [w('x', 2)]), e => e instanceof SyncError && e.message.includes('格式不对'));
     assert.equal(gh.state.puts.length, 0);
   }
+});
+
+test('有氧记录能同步', async () => {
+  const cardio = w('c', 2, { templateId: 'cardio', cardio: { type: 'treadmill', distanceMi: 2.5 } });
+  const gh = fakeGitHub({ text: fileText([cardio]) });
+  const merged = await run(gh, [w('a', 1)]);
+  assert.deepEqual(merged.map(x => x.id), ['a', 'c']);
+  assert.deepEqual(gh.remote()[1].cardio, { type: 'treadmill', distanceMi: 2.5 });
 });
 
 test('令牌无效、没权限、找不到仓库：给出对应提示', async () => {

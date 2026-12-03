@@ -9,6 +9,7 @@ import { historyView, workoutDetailView } from './views/history.js';
 import { settingsView } from './views/settings.js';
 import { doneView, workoutView } from './views/workout.js';
 import { navKind } from './nav.js';
+import { cardioView } from './views/cardio.js';
 
 /** localStorage 能用就用；无痕模式等情况下用内存代替，并显示提示 */
 function pickStorage() {
@@ -45,10 +46,11 @@ const routes = [
   [/^#\/settings$/, settingsView],
   [/^#\/workout$/, workoutView],
   [/^#\/done\/([^/]+)$/, doneView],
+  [/^#\/cardio$/, cardioView],
 ];
 
 /** 详情页、设置页等高亮哪个标签 */
-const TAB_FOR = { exercise: 'library', settings: 'history', workout: 'today', done: 'today' };
+const TAB_FOR = { exercise: 'library', settings: 'history', workout: 'today', done: 'today', cardio: 'today' };
 
 let cleanup = null;
 

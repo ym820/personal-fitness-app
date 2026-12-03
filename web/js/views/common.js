@@ -1,4 +1,5 @@
 import { html } from '../dom.js';
+import * as F from '../format.js';
 
 export const art = name => html`<img class="art" src="img/${name}.svg" alt="">`;
 
@@ -46,4 +47,43 @@ export function confirmSheet({ title, message = '', confirmLabel, cancelLabel = 
     sheet.addEventListener('click', event => { if (event.target === sheet) answer(false); });
     sheet.addEventListener('cancel', event => { event.preventDefault(); answer(false); });
   });
+}
+
+/** 大号数字输入框，带 − / + 按钮。name 是输入框的 name，step 是每点一下加减多少 */
+export function stepper(name, label, note, text, step, unit, inputmode) {
+  return html`
+    <div class="dial" data-stepper data-step="${step}">
+      <div class="dial-label"><span>${label}</span><span>${note}</span></div>
+      <div class="dial-row">
+        <label class="dial-value">
+          <input name="${name}" inputmode="${inputmode}" value="${text}" placeholder="0" aria-label="${label}" style="--len: ${fitLength(text)}">
+          <span>${unit}</span>
+        </label>
+        <button type="button" class="round" data-delta="-1" aria-label="减少${label}">−</button>
+        <button type="button" class="round" data-delta="1" aria-label="增加${label}">+</button>
+      </div>
+    </div>`;
+}
+
+/** 输入框按数字位数变宽，单位紧跟在数字后面 */
+export const fitLength = text => Math.max(1, String(text).length);
+
+/** 让页面里的 stepper 能用：点 − / + 加减，输入框按位数变宽；值变了调用 onChange */
+export function mountSteppers(root, onChange = () => {}) {
+  for (const box of root.querySelectorAll('[data-stepper]')) {
+    const field = box.querySelector('input');
+    const step = Number(box.dataset.step);
+    const changed = () => {
+      field.style.setProperty('--len', fitLength(field.value));
+      onChange();
+    };
+    for (const button of box.querySelectorAll('[data-delta]')) {
+      button.addEventListener('click', () => {
+        const current = Number(field.value) || 0;
+        field.value = F.inputNumber(Math.max(0, current + step * Number(button.dataset.delta)));
+        changed();
+      });
+    }
+    field.addEventListener('input', changed);
+  }
 }

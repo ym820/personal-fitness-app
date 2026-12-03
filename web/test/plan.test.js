@@ -28,6 +28,13 @@ test('和最后一次训练交替', () => {
   assert.equal(nextTemplateId([workout('A', 1), workout('B', 3)]), 'A');
 });
 
+test('有氧不影响 A / B 交替', () => {
+  const cardio = { ...workout('A', 5), templateId: 'cardio' };
+  assert.equal(nextTemplateId([workout('A', 1), cardio]), 'B');
+  assert.equal(nextTemplateId([workout('B', 1), cardio]), 'A');
+  assert.equal(nextTemplateId([cardio]), 'A');
+});
+
 test('按日期找最后一次，不按数组顺序', () => {
   assert.equal(nextTemplateId([workout('B', 5), workout('A', 1), workout('B', 3)]), 'A');
 });
@@ -94,7 +101,7 @@ test('自重动作不提示加重', () => {
   assert.equal(crunches.suggestIncrease, false);
 });
 
-test('用最近一次训练里最重的一组', () => {
+test('用最近一次训练，按大多数组的重量', () => {
   const history = [
     workout('A', 1, sets('Leg_Press', [12, 12, 12], 200)),
     workout('A', 5, [

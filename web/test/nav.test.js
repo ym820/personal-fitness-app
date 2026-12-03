@@ -8,6 +8,8 @@ test('从列表点进详情是 forward，返回是 back', () => {
   assert.equal(navKind('#/history', '#/history/abc'), 'forward');
   assert.equal(navKind('#/history/abc', '#/history'), 'back');
   assert.equal(navKind('#/today', '#/workout'), 'forward');
+  assert.equal(navKind('#/today', '#/cardio'), 'forward');
+  assert.equal(navKind('#/cardio', '#/today'), 'back');
 });
 
 test('切标签、训练到完成是 fade', () => {

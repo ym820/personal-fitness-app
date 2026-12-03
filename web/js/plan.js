@@ -1,9 +1,10 @@
 import { isWeighted } from './catalog.js';
+import { isCardio } from './cardio.js';
 
-/** 和最后一次训练交替；没有记录从 A 开始。调用方先去掉已删除的记录 */
+/** 和最后一次力量训练交替（有氧不算）；没有记录从 A 开始。调用方先去掉已删除的记录 */
 export function nextTemplateId(history) {
   let last = null;
-  for (const w of history) if (!last || Date.parse(w.date) > Date.parse(last.date)) last = w;
+  for (const w of history) if (!isCardio(w) && (!last || Date.parse(w.date) > Date.parse(last.date))) last = w;
   return last?.templateId === 'A' ? 'B' : 'A';
 }
 
