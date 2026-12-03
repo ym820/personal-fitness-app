@@ -74,8 +74,8 @@ test('提前结束（组数不够）不加重', () => {
 });
 
 test('哑铃加 5 lb', () => {
-  const history = [workout('B', 1, sets('Dumbbell_Bench_Press', [12, 12, 12], 20)), workout('A', 2)];
-  const bench = target(nextWorkout(catalog, history), 'Dumbbell_Bench_Press');
+  const history = [workout('B', 1, sets('Stiff-Legged_Dumbbell_Deadlift', [12, 12, 12], 20)), workout('A', 2)];
+  const bench = target(nextWorkout(catalog, history), 'Stiff-Legged_Dumbbell_Deadlift');
   assert.equal(bench.weightLb, 25);
   assert.equal(bench.suggestIncrease, true);
 });

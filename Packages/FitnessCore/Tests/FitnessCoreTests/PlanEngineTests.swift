@@ -101,8 +101,8 @@ import Testing
     }
 
     @Test func dumbbellIncreasesBy5() throws {
-        let history = [workout("B", day: 1, sets("Dumbbell_Bench_Press", [12, 12, 12], weight: 20))]
-        let bench = try target(PlanEngine.next(catalog: catalog, history: history + [workout("A", day: 2)]), "Dumbbell_Bench_Press")
+        let history = [workout("B", day: 1, sets("Stiff-Legged_Dumbbell_Deadlift", [12, 12, 12], weight: 20))]
+        let bench = try target(PlanEngine.next(catalog: catalog, history: history + [workout("A", day: 2)]), "Stiff-Legged_Dumbbell_Deadlift")
         #expect(bench.weightLb == 25)
         #expect(bench.suggestIncrease)
     }
