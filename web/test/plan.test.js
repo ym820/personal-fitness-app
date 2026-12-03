@@ -80,6 +80,13 @@ test('哑铃加 5 lb', () => {
   assert.equal(bench.suggestIncrease, true);
 });
 
+test('第一组更重时按大多数组的重量算', () => {
+  const mixed = [70, 55, 55].map((weightLb, setIndex) => ({ exerciseId: 'Leg_Press', setIndex, value: 12, weightLb }));
+  const legPress = target(nextWorkout(catalog, [workout('A', 1, mixed), workout('B', 3)]), 'Leg_Press');
+  assert.equal(legPress.weightLb, 65);
+  assert.equal(legPress.suggestIncrease, true);
+});
+
 test('自重动作不提示加重', () => {
   const history = [workout('B', 1, sets('Crunches', [12, 12, 12], 0)), workout('A', 3)];
   const crunches = target(nextWorkout(bodyweightCatalog, history), 'Crunches');

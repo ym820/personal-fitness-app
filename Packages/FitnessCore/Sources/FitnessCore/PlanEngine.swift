@@ -66,10 +66,17 @@ public enum PlanEngine {
         let lastSets = newestFirst.lazy
             .map { $0.sets.filter { $0.exerciseId == item.exerciseId } }
             .first { !$0.isEmpty }
-        guard let lastSets, let lastWeight = lastSets.map(\.weightLb).max() else { return make(nil) }
+        guard let lastSets, let lastWeight = workingWeight(lastSets) else { return make(nil) }
 
         let completedAll = lastSets.count >= item.sets && lastSets.allSatisfy { $0.value >= item.targetMax }
         return completedAll ? make(lastWeight + exercise.increment, increase: true) : make(lastWeight)
+    }
+
+    /// 上次的「工作重量」：各组重量的中位数（偶数组取偏轻的那个）。
+    /// 不用最大值，因为有时第一组试了更重的、后面几组降回来，按最大值加重会推荐得太重。
+    static func workingWeight(_ sets: [HistorySet]) -> Double? {
+        let weights = sets.map(\.weightLb).sorted()
+        return weights.isEmpty ? nil : weights[(weights.count - 1) / 2]
     }
 }
 
