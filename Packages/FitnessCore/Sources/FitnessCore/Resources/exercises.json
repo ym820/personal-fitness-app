@@ -740,5 +740,52 @@
     ],
     "unit": "reps",
     "increment": 5
+  },
+  {
+    "id": "Cable_Crossover",
+    "nameZh": "龙门架夹胸",
+    "nameEn": "Cable Fly",
+    "equipmentZh": "龙门架（两个单手把手）",
+    "equipmentEn": "Cable Crossover + Handles",
+    "bodyPart": "chest",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "images": [
+      "Cable_Crossover_0",
+      "Cable_Crossover_1"
+    ],
+    "tipsZh": [
+      "两边滑轮调到高过肩膀，重量调成一样，先用很轻的重量",
+      "站在两个滑轮中间往前一步，一脚在前站稳，上身微微前倾",
+      "挺胸，手肘微弯并保持这个角度，双手沿弧线向身体前下方合拢",
+      "合拢时停一秒，再慢慢打开到胸部有拉伸感，手不要拉到身体后面",
+      "重量记一边的，两边各 10 lb 就记 10"
+    ],
+    "unit": "reps",
+    "increment": 5
+  },
+  {
+    "id": "Standing_Biceps_Cable_Curl",
+    "nameZh": "绳索弯举",
+    "nameEn": "Cable Biceps Curl",
+    "equipmentZh": "龙门架（滑轮调到最低，短直杆）",
+    "equipmentEn": "Low Cable + Straight Bar",
+    "bodyPart": "arms",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "images": [
+      "Standing_Biceps_Cable_Curl_0",
+      "Standing_Biceps_Cable_Curl_1"
+    ],
+    "tipsZh": [
+      "滑轮调到最低，装上短直杆，掌心向上握住，离滑轮半步站直",
+      "上臂贴住身体两侧不动，手腕保持平直",
+      "弯曲手肘把杆拉到胸前，停一秒",
+      "慢慢放下到手臂伸直，身体不要后仰借力"
+    ],
+    "unit": "reps",
+    "increment": 5
   }
 ]

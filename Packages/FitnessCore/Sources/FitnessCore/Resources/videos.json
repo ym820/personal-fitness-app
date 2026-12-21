@@ -328,5 +328,27 @@
       "embeddable": false,
       "thumbnail": "https://i2.hdslb.com/bfs/archive/d07cf6a31f4b08b8048583ee908d67f031380650.jpg"
     }
+  ],
+  "Cable_Crossover": [
+    {
+      "platform": "bilibili",
+      "id": "BV1bP4y1174r",
+      "title": "胸部训练分享—绳索夹胸",
+      "author": "Jake阿森",
+      "durationSeconds": 181,
+      "embeddable": false,
+      "thumbnail": "https://i1.hdslb.com/bfs/archive/e2de4620cfb54cb6969a63330ee4026e0b81ae74.jpg"
+    }
+  ],
+  "Standing_Biceps_Cable_Curl": [
+    {
+      "platform": "bilibili",
+      "id": "BV1sw4m1k7JV",
+      "title": "龙门绳索弯举详解",
+      "author": "凯圣王",
+      "durationSeconds": 512,
+      "embeddable": false,
+      "thumbnail": "https://i2.hdslb.com/bfs/archive/ff6f3e16e25cbe09d05b2cec3d8473f23224f5d7.jpg"
+    }
   ]
 }

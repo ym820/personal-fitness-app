@@ -10,7 +10,7 @@ import Testing
     }
 
     @Test func loadsBundledExercises() {
-        #expect(catalog.exercises.count == 32)
+        #expect(catalog.exercises.count == 34)
         #expect(Set(catalog.exercises.map(\.id)).count == catalog.exercises.count)
     }
 
@@ -18,7 +18,7 @@ import Testing
         #expect(catalog.plan.restSeconds == 90)
         #expect(catalog.plan.templates.map(\.id) == ["A", "B"])
         for template in catalog.plan.templates {
-            #expect(template.exercises.count == 5)
+            #expect(template.exercises.count == 6)
         }
     }
 

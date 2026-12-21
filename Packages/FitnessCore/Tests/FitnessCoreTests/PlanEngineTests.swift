@@ -65,9 +65,9 @@ import Testing
         #expect(legPress.sets == 3)
         #expect(legPress.targetMin == 8)
         #expect(legPress.targetMax == 12)
-        let pallof = try target(next, "Pallof_Press")
-        #expect(pallof.targetMin == 8)
-        #expect(pallof.targetMax == 12)
+        let legCurl = try target(next, "Seated_Leg_Curl")
+        #expect(legCurl.targetMin == 10)
+        #expect(legCurl.targetMax == 15)
     }
 
     @Test func allSetsAtMaxIncreasesMachineBy10() throws {
@@ -100,11 +100,11 @@ import Testing
         #expect(!legPress.suggestIncrease)
     }
 
-    @Test func dumbbellIncreasesBy5() throws {
-        let history = [workout("B", day: 1, sets("Stiff-Legged_Dumbbell_Deadlift", [12, 12, 12], weight: 20))]
-        let bench = try target(PlanEngine.next(catalog: catalog, history: history + [workout("A", day: 2)]), "Stiff-Legged_Dumbbell_Deadlift")
-        #expect(bench.weightLb == 25)
-        #expect(bench.suggestIncrease)
+    @Test func upperBodyMachineIncreasesBy5() throws {
+        let history = [workout("B", day: 1, sets("Leverage_Shoulder_Press", [12, 12, 12], weight: 20))]
+        let press = try target(PlanEngine.next(catalog: catalog, history: history + [workout("A", day: 2)]), "Leverage_Shoulder_Press")
+        #expect(press.weightLb == 25)
+        #expect(press.suggestIncrease)
     }
 
     @Test func heavierFirstSetUsesWorkingWeight() throws {

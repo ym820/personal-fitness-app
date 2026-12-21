@@ -54,9 +54,9 @@ test('照抄计划里的组数和目标', () => {
   assert.equal(legPress.sets, 3);
   assert.equal(legPress.targetMin, 8);
   assert.equal(legPress.targetMax, 12);
-  const pallof = target(next, 'Pallof_Press');
-  assert.equal(pallof.targetMin, 8);
-  assert.equal(pallof.targetMax, 12);
+  const legCurl = target(next, 'Seated_Leg_Curl');
+  assert.equal(legCurl.targetMin, 10);
+  assert.equal(legCurl.targetMax, 15);
 });
 
 test('所有组做满，器械加 10 lb', () => {
@@ -80,11 +80,11 @@ test('提前结束（组数不够）不加重', () => {
   assert.equal(legPress.suggestIncrease, false);
 });
 
-test('哑铃加 5 lb', () => {
-  const history = [workout('B', 1, sets('Stiff-Legged_Dumbbell_Deadlift', [12, 12, 12], 20)), workout('A', 2)];
-  const bench = target(nextWorkout(catalog, history), 'Stiff-Legged_Dumbbell_Deadlift');
-  assert.equal(bench.weightLb, 25);
-  assert.equal(bench.suggestIncrease, true);
+test('上肢器械加 5 lb', () => {
+  const history = [workout('B', 1, sets('Leverage_Shoulder_Press', [12, 12, 12], 20)), workout('A', 2)];
+  const press = target(nextWorkout(catalog, history), 'Leverage_Shoulder_Press');
+  assert.equal(press.weightLb, 25);
+  assert.equal(press.suggestIncrease, true);
 });
 
 test('第一组更重时按大多数组的重量算', () => {
@@ -125,7 +125,7 @@ test('其他动作不受影响', () => {
 
 test('总组数和估算时长（每组 45 秒 + 组间休息）', () => {
   const next = nextWorkout(catalog, []);
-  assert.equal(totalSets(next), 15);
-  assert.equal(estimatedDurationSeconds(next, 90), 15 * 45 + 14 * 90);
+  assert.equal(totalSets(next), 16);
+  assert.equal(estimatedDurationSeconds(next, 90), 16 * 45 + 15 * 90);
   assert.equal(estimatedDurationSeconds({ templateId: 'A', exercises: [] }, 90), 0);
 });
