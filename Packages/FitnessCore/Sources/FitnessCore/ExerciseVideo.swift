@@ -5,11 +5,13 @@ public struct ExerciseVideo: Codable, Hashable, Identifiable, Sendable {
     public enum Platform: String, Codable, Sendable {
         case youtube
         case bilibili
+        case douyin
 
         public var nameZh: String {
             switch self {
             case .youtube: "YouTube"
             case .bilibili: "B 站"
+            case .douyin: "抖音"
             }
         }
     }
@@ -55,6 +57,7 @@ public struct ExerciseVideo: Codable, Hashable, Identifiable, Sendable {
         switch platform {
         case .youtube: URL(string: "https://www.youtube.com/watch?v=\(id)")!
         case .bilibili: URL(string: "https://www.bilibili.com/video/\(id)")!
+        case .douyin: URL(string: "https://www.douyin.com/video/\(id)")!
         }
     }
 
@@ -63,6 +66,7 @@ public struct ExerciseVideo: Codable, Hashable, Identifiable, Sendable {
         switch platform {
         case .youtube: URL(string: "https://www.youtube-nocookie.com/embed/\(id)?playsinline=1&rel=0")!
         case .bilibili: URL(string: "https://player.bilibili.com/player.html?bvid=\(id)&autoplay=0&high_quality=1")!
+        case .douyin: watchURL // 没有嵌入播放器，embeddable 都填 false
         }
     }
 
@@ -70,7 +74,7 @@ public struct ExerciseVideo: Codable, Hashable, Identifiable, Sendable {
         if let thumbnail { return URL(string: thumbnail) }
         switch platform {
         case .youtube: return URL(string: "https://i.ytimg.com/vi/\(id)/hqdefault.jpg")
-        case .bilibili: return nil
+        case .bilibili, .douyin: return nil
         }
     }
 }

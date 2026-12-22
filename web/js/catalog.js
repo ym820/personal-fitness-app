@@ -33,8 +33,13 @@ export function filterExercises(exercises, query) {
   return exercises.filter(e => [e.nameZh, e.nameEn, e.equipmentZh, e.equipmentEn].some(s => s.toLowerCase().includes(q)));
 }
 
-export const watchURL = v =>
-  v.platform === 'youtube' ? `https://www.youtube.com/watch?v=${v.id}` : `https://www.bilibili.com/video/${v.id}`;
+const WATCH_URL = {
+  youtube: 'https://www.youtube.com/watch?v=',
+  bilibili: 'https://www.bilibili.com/video/',
+  douyin: 'https://www.douyin.com/video/',
+};
+
+export const watchURL = v => WATCH_URL[v.platform] + v.id;
 
 export const thumbnailURL = v =>
   v.thumbnail ?? (v.platform === 'youtube' ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : null);

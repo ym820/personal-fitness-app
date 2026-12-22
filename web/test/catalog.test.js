@@ -40,6 +40,8 @@ test('搜索中英文名和器材，不分大小写，空白等于不搜', () =>
 
 test('视频地址和封面', () => {
   assert.equal(watchURL({ platform: 'bilibili', id: 'BV1x' }), 'https://www.bilibili.com/video/BV1x');
+  assert.equal(watchURL({ platform: 'douyin', id: '123' }), 'https://www.douyin.com/video/123');
+  assert.equal(thumbnailURL({ platform: 'douyin', id: '123' }), null);
   assert.equal(watchURL({ platform: 'youtube', id: 'abc' }), 'https://www.youtube.com/watch?v=abc');
   assert.equal(thumbnailURL({ platform: 'youtube', id: 'abc' }), 'https://i.ytimg.com/vi/abc/hqdefault.jpg');
   assert.equal(thumbnailURL({ platform: 'bilibili', id: 'BV1x', thumbnail: 'https://i0.hdslb.com/a.jpg' }), 'https://i0.hdslb.com/a.jpg');

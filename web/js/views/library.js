@@ -65,6 +65,8 @@ export function exerciseView(app, id) {
         if (history.length > 1) history.back();
         else app.navigate('#/library');
       });
+      // 封面图加载失败（没网或地址过期）就去掉，留下底色，不显示破图
+      for (const cover of root.querySelectorAll('.video-thumb img')) cover.addEventListener('error', () => cover.remove());
       // 横向的图（比如腿举）上下排，竖向的图（比如深蹲）左右排，让图尽量大
       const demo = root.querySelector('[data-demo]');
       const first = demo.querySelector('img');
@@ -75,13 +77,15 @@ export function exerciseView(app, id) {
   };
 }
 
+const PLATFORM_NAME = { youtube: 'YouTube', bilibili: 'bilibili', douyin: '抖音' };
+
 /** B 站封面图有防盗链，不带来源（referrer）才能加载 */
 function videoCard(video) {
   const cover = thumbnailURL(video);
   return html`<a class="video" href="${watchURL(video)}" target="_blank" rel="noopener">
     <span class="video-thumb">
       ${cover ? html`<img src="${cover}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
-      <span class="badge ${video.platform}">${video.platform === 'youtube' ? 'YouTube' : 'bilibili'}</span>
+      <span class="badge ${video.platform}">${PLATFORM_NAME[video.platform]}</span>
       ${video.durationSeconds ? html`<span class="video-duration">${F.duration(video.durationSeconds)}</span>` : ''}
     </span>
     <span class="video-title">${video.title}</span>
