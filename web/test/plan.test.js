@@ -125,7 +125,7 @@ test('其他动作不受影响', () => {
 
 test('总组数和估算时长（每组 45 秒 + 组间休息）', () => {
   const next = nextWorkout(catalog, []);
-  assert.equal(totalSets(next), 16);
-  assert.equal(estimatedDurationSeconds(next, 90), 16 * 45 + 15 * 90);
+  assert.equal(totalSets(next), 15);
+  assert.equal(estimatedDurationSeconds(next, 90), 15 * 45 + 14 * 90);
   assert.equal(estimatedDurationSeconds({ templateId: 'A', exercises: [] }, 90), 0);
 });

@@ -18,7 +18,7 @@ import Testing
         #expect(catalog.plan.restSeconds == 90)
         #expect(catalog.plan.templates.map(\.id) == ["A", "B"])
         for template in catalog.plan.templates {
-            #expect(template.exercises.count == 6)
+            #expect(template.exercises.count == 5)
         }
     }
 

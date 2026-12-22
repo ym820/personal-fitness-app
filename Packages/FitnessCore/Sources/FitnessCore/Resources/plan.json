@@ -9,8 +9,7 @@
         { "exerciseId": "Leverage_Chest_Press", "sets": 3, "targetMin": 8, "targetMax": 12 },
         { "exerciseId": "Wide-Grip_Lat_Pulldown", "sets": 3, "targetMin": 8, "targetMax": 12 },
         { "exerciseId": "Seated_Leg_Curl", "sets": 3, "targetMin": 10, "targetMax": 15 },
-        { "exerciseId": "Triceps_Pushdown_-_Rope_Attachment", "sets": 2, "targetMin": 10, "targetMax": 15 },
-        { "exerciseId": "Dead_Bug", "sets": 2, "targetMin": 8, "targetMax": 12 }
+        { "exerciseId": "Dead_Bug", "sets": 3, "targetMin": 8, "targetMax": 12 }
       ]
     },
     {
@@ -18,11 +17,10 @@
       "nameZh": "训练 B",
       "exercises": [
         { "exerciseId": "Leg_Press", "sets": 3, "targetMin": 8, "targetMax": 12 },
+        { "exerciseId": "Leverage_Chest_Press", "sets": 3, "targetMin": 8, "targetMax": 12 },
         { "exerciseId": "Seated_Cable_Rows", "sets": 3, "targetMin": 8, "targetMax": 12 },
         { "exerciseId": "Leverage_Shoulder_Press", "sets": 3, "targetMin": 8, "targetMax": 12 },
-        { "exerciseId": "Cable_Crossover", "sets": 3, "targetMin": 10, "targetMax": 15 },
-        { "exerciseId": "Standing_Biceps_Cable_Curl", "sets": 2, "targetMin": 10, "targetMax": 15 },
-        { "exerciseId": "Pallof_Press", "sets": 2, "targetMin": 8, "targetMax": 12 }
+        { "exerciseId": "Pallof_Press", "sets": 3, "targetMin": 8, "targetMax": 12 }
       ]
     }
   ]
