@@ -15,7 +15,7 @@
 - **训练计划**：A、B 两套全身训练交替，每套 5 个动作 × 3 组，全部用器械和龙门架，建议练一天休一天
 - **自动加重**：一个动作所有组都做到目标次数的上限，下次自动加一档重量
 - **训练中**：次数和重量已经预填好，点一下完成一组；组间休息倒计时，可以加时、跳过、暂停；器械被占可以先换别的动作；屏幕常亮
-- **动作库**：每个动作有起止姿势示范图、动作要点和示范视频（YouTube / B 站）
+- **动作库**：每个动作有起止姿势示范图、动作要点和示范视频（YouTube / B 站 / 抖音）
 - **有氧**：不想练力量的时候，在「今天」点「今天只做有氧」，记跑步机、椭圆机、单车等的时长、距离和卡路里；不影响 A / B 顺序
 - **记录**：历史训练、每组的次数和重量，可选同步到自己的 GitHub 私有仓库
 - **离线可用**：装到主屏幕后没网也能练，数据存在手机上
@@ -104,14 +104,14 @@ FitnessApp/ FitnessWatch/ project.yml   原 iOS + Apple Watch 版（已停更）
       "author": "UP 主",
       "durationSeconds": 95,
       "embeddable": true,
-      "thumbnail": "封面图地址（B 站要填，YouTube 不用）"
+      "thumbnail": "封面图地址（B 站和抖音要填，YouTube 不用）"
     }
   ]
 }
 ```
 
 - 键是 `exercises.json` 里的动作 id，每个动作 1 到 2 个视频，尽量来自同一个作者，保持风格统一
-- `embeddable` 为 false 时，点卡片直接跳到 YouTube / B 站 app；省略时默认为 true
+- `embeddable` 为 false 时，点卡片直接跳到 YouTube / B 站 / 抖音 app；抖音只能填 false；省略时默认为 true
 - 改完运行 `python3 scripts/validate_data.py` 检查
 
 </details>
@@ -143,7 +143,7 @@ cd Packages/FitnessCore && swift test
 
 - 动作示范图：[Workout Guide](https://github.com/bryllim/workout-guide)，作者 Bryl Lim，基于 [Everkinetic](https://github.com/everkinetic/data)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。改动：裁掉了画布四周的空白（只改 SVG 的 viewBox），在 app 里按系统颜色染色，线条本身未改。改动后的图片同样按 CC BY-SA 4.0 授权。每个动作用哪两帧见 `scripts/workout_guide_frames.json`，重新下载用 `python3 scripts/fetch_images.py`。
 - 动作列表和英文说明：[free-exercise-db](https://github.com/yuhonas/free-exercise-db)（Unlicense）。中文名和动作要点根据它的英文说明翻译精简。
-- 示范视频：链接到 YouTube 和 B 站上的原视频，版权归原作者。
+- 示范视频：链接到 YouTube、B 站和抖音上的原视频，版权归原作者。
 
 ## 许可证
 

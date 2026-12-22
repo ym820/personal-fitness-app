@@ -94,13 +94,28 @@ private struct PlatformBadge: View {
     let platform: ExerciseVideo.Platform
 
     var body: some View {
-        Text(platform == .youtube ? "YouTube" : "bilibili")
+        Text(name)
             .font(.system(size: 10, weight: .bold))
             .foregroundStyle(.white)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(platform == .youtube ? Color(red: 0.9, green: 0.13, blue: 0.09) : Color(red: 0, green: 0.63, blue: 0.84),
-                        in: RoundedRectangle(cornerRadius: 4))
+            .background(color, in: RoundedRectangle(cornerRadius: 4))
+    }
+
+    private var name: String {
+        switch platform {
+        case .youtube: "YouTube"
+        case .bilibili: "bilibili"
+        case .douyin: "抖音"
+        }
+    }
+
+    private var color: Color {
+        switch platform {
+        case .youtube: Color(red: 0.9, green: 0.13, blue: 0.09)
+        case .bilibili: Color(red: 0, green: 0.63, blue: 0.84)
+        case .douyin: Color(red: 0.09, green: 0.09, blue: 0.14)
+        }
     }
 }
 
