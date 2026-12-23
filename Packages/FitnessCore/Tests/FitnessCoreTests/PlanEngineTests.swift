@@ -60,12 +60,18 @@ import Testing
     }
 
     @Test func copiesPlanTargets() throws {
-        let next = PlanEngine.next(catalog: catalog, history: [])
+        let items = [
+            PlanItem(exerciseId: "Leg_Press", sets: 3, targetMin: 8, targetMax: 12),
+            PlanItem(exerciseId: "Seated_Leg_Curl", sets: 2, targetMin: 10, targetMax: 15),
+        ]
+        let plan = Plan(restSeconds: 90, templates: [WorkoutTemplate(id: "A", nameZh: "训练 A", exercises: items)])
+        let next = PlanEngine.next(catalog: Catalog(exercises: catalog.exercises, plan: plan), history: [])
         let legPress = try target(next, "Leg_Press")
         #expect(legPress.sets == 3)
         #expect(legPress.targetMin == 8)
         #expect(legPress.targetMax == 12)
         let legCurl = try target(next, "Seated_Leg_Curl")
+        #expect(legCurl.sets == 2)
         #expect(legCurl.targetMin == 10)
         #expect(legCurl.targetMax == 15)
     }

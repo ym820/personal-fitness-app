@@ -49,12 +49,18 @@ test('第一次：负重动作没有重量，自重动作为 0，不提示加重
 });
 
 test('照抄计划里的组数和目标', () => {
-  const next = nextWorkout(catalog, []);
+  const exercises = [
+    { exerciseId: 'Leg_Press', sets: 3, targetMin: 8, targetMax: 12 },
+    { exerciseId: 'Seated_Leg_Curl', sets: 2, targetMin: 10, targetMax: 15 },
+  ];
+  const plan = { restSeconds: 90, templates: [{ id: 'A', nameZh: '训练 A', exercises }] };
+  const next = nextWorkout(makeCatalog({ exercises: catalog.exercises, plan }), []);
   const legPress = target(next, 'Leg_Press');
   assert.equal(legPress.sets, 3);
   assert.equal(legPress.targetMin, 8);
   assert.equal(legPress.targetMax, 12);
   const legCurl = target(next, 'Seated_Leg_Curl');
+  assert.equal(legCurl.sets, 2);
   assert.equal(legCurl.targetMin, 10);
   assert.equal(legCurl.targetMax, 15);
 });
