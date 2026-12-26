@@ -7,16 +7,17 @@ export function stepIndex(episode, text) {
 /**
  * 每个动作的封面：从 B 站拖进度条时用的预览图里取一格，不用自己截图。
  * 一张拼图 10×10 格，每格 480×270，大约 6 秒一格；竖版画面在格子正中。
- * 返回拼图地址，和它在 9:16 的框里要往左、往上挪百分之几。
+ * 返回拼图地址，和竖版画面在拼图上的位置、大小。
  */
 export function posterTile(episode, step) {
   const tile = Math.floor(step.posterAt / 6) + 1;
-  const frameWidth = 270 * 9 / 16;
-  const frameLeft = (tile % 10) * 480 + (480 - frameWidth) / 2;
+  const width = 270 * 9 / 16;
   return {
     src: episode.previews[Math.floor(tile / 100)],
-    left: -frameLeft / frameWidth * 100,
-    top: -Math.floor(tile % 100 / 10) * 100,
+    x: (tile % 10) * 480 + (480 - width) / 2,
+    y: Math.floor(tile % 100 / 10) * 270,
+    width,
+    height: 270,
   };
 }
 
@@ -38,6 +39,17 @@ export const usesPhonePlayer = userAgent => /AppleWebKit.*Mobile/.test(userAgent
 
 /** iPhone 不让网页自动出声，得直接点到播放器上才放 */
 export const waitsForTap = userAgent => /iPhone|iPad|iPod/.test(userAgent);
+
+/**
+ * 手机版播放器先从 0 秒放起，再跳到这一段的起点，中间会卡一下。这是点了以后多少毫秒画面才对，封面要盖到那时候。
+ * 实测最慢：直连 1.4 秒，30 Mbps 1.8 秒，10 Mbps 2.6 秒，4 Mbps 4.9 秒。
+ * 网页问不到网速，拿下载一张封面拼图（约 0.5 MB）的用时来估，上面四种网速分别是 0.13、0.48、0.81、1.94 秒。
+ * 拼图是从缓存里拿的（几乎不花时间）就看不出网速，改用播放器页面的加载用时，没那么准，所以多留一些。
+ */
+export function phoneSeekTime(sheetMs, loadMs) {
+  const estimate = sheetMs > 50 ? 1100 + sheetMs * 2.2 : loadMs * 2.5;
+  return Math.min(Math.max(estimate, 1800), 5000);
+}
 
 /** 刚打开就点了播放器，多半是没能自动播放、手动点的开始 */
 const LATE_START_MS = 8000;
