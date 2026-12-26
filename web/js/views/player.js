@@ -1,29 +1,24 @@
 import { html } from '../dom.js';
 import { watchURL } from '../catalog.js';
-import { clipURL, createClipClock, usesPhonePlayer } from '../guide.js';
+import { clipURL, createClipClock, phoneSeekTime, usesPhonePlayer } from '../guide.js';
 
-/** 播放器页面加载完后，大约还要这么久才能点 */
-const SETTLE_MS = 1000;
+/** 播放器页面加载完后，大约还要这么久才能点。加载得慢，这一步也跟着慢 */
+const settleTime = load => Math.max(500, load * 0.4);
 /** 这么久还没加载完就不等了，拿走封面，让人看到播放器自己的样子 */
 const GIVE_UP_MS = 12000;
-/**
- * 手机版播放器先从 0 秒放起，再跳到这一段的起点，中间会卡一下。这么久以后画面才对：
- * 实测 30 Mbps 下 1.5 到 1.9 秒，10 Mbps 下 2 到 2.9 秒，4 Mbps 下 4 到 5 秒。
- * 网速问不到，拿播放器页面加载用了多久来估，见 seekTime
- */
-const PHONE_SEEK_MS = 2400;
-const PHONE_SEEK_MAX_MS = 5000;
+/** 播放器页面加载完以后，视频还要在后台加载这么久。没加载完就点，剩下的也要等 */
+const PHONE_BUFFER_MS = 1700;
 /** 电脑版是跳好了再放，页面加载完很快就有画面 */
 const DESKTOP_SEEK_MS = 900;
 /** 从开始放到真正有画面的时间，算片段放完时要加上 */
 const PHONE_START_DELAY_SECONDS = 3;
 const DESKTOP_START_DELAY_SECONDS = 2;
 
-/** 播放器页面加载得最慢的一次。第一次最准，后面几次有缓存，会偏快 */
+/** 用来估网速的两个数，都取最慢的一次：下载一张封面拼图、加载播放器页面各用了多少毫秒 */
+let slowestSheet = 0;
 let slowestLoad = 0;
-const seekTime = phone => phone
-  ? Math.min(Math.max(PHONE_SEEK_MS, slowestLoad * 1.75), PHONE_SEEK_MAX_MS)
-  : DESKTOP_SEEK_MS;
+export const noteSheetTime = ms => { slowestSheet = Math.max(slowestSheet, ms); };
+const seekTime = phone => phone ? phoneSeekTime(slowestSheet, slowestLoad) : DESKTOP_SEEK_MS;
 
 /**
  * 在 box 里加载一个动作的讲解片段，返回停止计时的函数（播放器由调用方清掉）。
@@ -53,7 +48,10 @@ export function playClip(box, { episode, step, tapToPlay, onChange }) {
   /** 进入这一步的时刻 */
   let since = inserted;
   let last = inserted;
-  let loaded = false;
+  /** 播放器页面加载完的时刻 */
+  let loadedAt = 0;
+  /** 开始放以后，画面大约在这个时刻才对 */
+  const rightAt = () => Math.max(since, tapToPlay ? loadedAt + PHONE_BUFFER_MS : 0) + seekTime(phone);
   const enter = next => {
     phase = next;
     since = performance.now();
@@ -61,22 +59,20 @@ export function playClip(box, { episode, step, tapToPlay, onChange }) {
   };
   frame.addEventListener('load', () => {
     // 手机上会从一个地址转到另一个，可能加载完两次，按后一次算
-    loaded = true;
-    if (phase !== 'loading') return;
-    since = performance.now();
-    slowestLoad = Math.max(slowestLoad, since - inserted);
+    loadedAt = performance.now();
+    if (phase === 'loading') slowestLoad = Math.max(slowestLoad, loadedAt - inserted);
   });
   const timer = setInterval(() => {
     const now = performance.now();
     const waited = now - since;
     const touching = document.activeElement === frame;
-    const state = loaded ? clock.tick(now - last, { visible: !document.hidden, touching }) : 'playing';
+    const state = loadedAt ? clock.tick(now - last, { visible: !document.hidden, touching }) : 'playing';
     last = now;
-    if (!loaded && waited >= GIVE_UP_MS && phase === 'loading') enter('playing');
-    else if (loaded && phase === 'loading' && !tapToPlay) enter('starting');
-    else if (loaded && phase === 'loading' && waited >= SETTLE_MS) enter('ready');
+    if (!loadedAt && waited >= GIVE_UP_MS && phase === 'loading') enter('playing');
+    else if (loadedAt && phase === 'loading' && !tapToPlay) enter('starting');
+    else if (loadedAt && phase === 'loading' && now - loadedAt >= settleTime(loadedAt - inserted)) enter('ready');
     else if (phase === 'ready' && touching) enter('starting');
-    else if (phase === 'starting' && waited >= seekTime(phone)) enter('playing');
+    else if (phase === 'starting' && now >= rightAt()) enter('playing');
     if (state === 'playing') return;
     clearInterval(timer);
     onChange(state);

@@ -4,11 +4,15 @@ import { posterTile, stepIndex, waitsForTap } from '../guide.js';
 import * as F from '../format.js';
 import { mountBack } from './common.js';
 import { mountDrawer } from './drawer.js';
-import { playClip } from './player.js';
+import { noteSheetTime, playClip } from './player.js';
+
+/** 播放器要用到的几个服务器，提前连好，点进去能快一些。B 站的播放器页面会从第一个转到第二个 */
+const PLAYER_HOSTS = ['player.bilibili.com', 'www.bilibili.com', 's1.hdslb.com', 'api.bilibili.com'];
+const preconnect = html`${PLAYER_HOSTS.map(host => html`<link rel="preconnect" href="https://${host}">`)}`;
 
 /** 动作库顶部的入口：4 集横着排，和示范视频一个样式 */
 export function guideStrip(guide) {
-  return html`<h3 class="section-header">${guide.nameZh}</h3>
+  return html`${preconnect}<h3 class="section-header">${guide.nameZh}</h3>
     <div class="videos">${guide.episodes.map(episode => html`<a class="video" href="#/guide/${episode.number}">
       <span class="video-thumb">${cover(episode)}</span>
       <span class="video-title">${episode.nameZh}</span>
@@ -44,7 +48,7 @@ export function guideView(app, number, stepText) {
 
   let current = stepIndex(episode, stepText);
   return {
-    html: html`<div class="lesson folded">
+    html: html`${preconnect}<div class="lesson folded">
       <button class="lesson-back" data-action="back">‹ 返回</button>
       <div class="stage"><div class="stage-video" data-video><div class="stage-player"></div><div class="stage-cover"></div></div></div>
       <div class="lesson-sheet">
@@ -67,8 +71,10 @@ export function guideView(app, number, stepText) {
       const tapToPlay = waitsForTap(navigator.userAgent);
       /** 点过播放之后，翻到哪个动作就接着放哪个 */
       let watching = false;
-      let stopClip = null;
       let settling = null;
+      /** 第几个动作 → 它的播放器。iPhone 上除了当前这个，还提前放好下一个，压在底下 */
+      const clips = new Map();
+      const poster = posterSet(episode);
 
       const mark = () => buttons.forEach((b, i) => b.setAttribute('aria-current', i === current ? 'step' : 'false'));
       const goTo = i => {
@@ -76,18 +82,28 @@ export function guideView(app, number, stepText) {
         pager.scrollTo({ left: i * pager.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
       };
 
-      /** 拿走播放器，盖上封面，上面叠 content。state 决定封面怎么显示、点到哪里，见 app.css */
-      const showCover = (state, content) => {
-        stopClip?.();
-        stopClip = null;
-        player.innerHTML = '';
-        video.querySelector('.asking')?.remove();
-        cover.innerHTML = String(html`${poster(episode, steps[current])}${content}`);
-        cover.dataset.state = state;
-        mountPoster(cover, episode);
+      /** 拿走播放器，只留第 keep 个 */
+      const drop = keep => {
+        for (const [i, clip] of clips) {
+          if (i === keep) continue;
+          clip.stop();
+          clip.box.remove();
+          clips.delete(i);
+        }
       };
-      /** 停稳后会马上开始加载的，先转圈，不闪一下播放键 */
-      const showPlay = () => showCover(navigator.onLine && (tapToPlay || watching) ? 'loading' : 'idle', playButton(steps[current]));
+      /** 盖上封面，上面叠 content。state 决定封面怎么显示、点到哪里，见 app.css */
+      const showCover = (state, content) => {
+        video.querySelector('.asking')?.remove();
+        cover.innerHTML = String(html`<div class="poster-frame"></div>${content}`);
+        cover.firstChild.append(poster(current));
+        cover.dataset.state = state;
+      };
+      /** 换到这个动作。提前加载好的直接能点；停稳后会马上开始加载的，先转圈，不闪一下播放键 */
+      const showPlay = () => {
+        drop(current);
+        const waiting = navigator.onLine && (tapToPlay || watching) ? 'loading' : 'idle';
+        showCover(clips.get(current)?.state ?? waiting, playButton(steps[current]));
+      };
       const finished = (extraClass = '') => html`<div class="stage-end ${extraClass}" role="status">
         ${current + 1 < steps.length ? html`<button class="primary" data-action="next">下一个动作</button>` : ''}
         <button data-action="play">重播</button>
@@ -96,25 +112,47 @@ export function guideView(app, number, stepText) {
         <p>没有网络</p>
         <button class="primary" data-action="play">重试</button>
       </div>`;
-      /** 加载这个动作的播放器，封面等画面好了再淡出 */
-      const load = () => {
-        if (cover.dataset.state !== 'loading') showCover('loading', playButton(steps[current]));
-        stopClip = playClip(player, {
+      /** 放进第 i 个动作的播放器，已经有了就不动 */
+      const addClip = i => {
+        if (clips.has(i) || !steps[i]) return;
+        const clip = { box: document.createElement('div'), state: 'loading' };
+        clip.box.className = 'clip';
+        // 当前的放最上面，手指才点得到它；重播时下一个动作的已经在里面了
+        if (i === current) player.append(clip.box);
+        else player.prepend(clip.box);
+        clips.set(i, clip);
+        clip.stop = playClip(clip.box, {
           episode,
-          step: steps[current],
+          step: steps[i],
           tapToPlay,
           onChange(state) {
-            if (state === 'ended') showCover('ended', finished());
-            else if (state === 'asking') video.insertAdjacentHTML('beforeend', String(finished('asking')));
-            else if (state === 'left') showCover('idle', playButton(steps[current]));
-            else cover.dataset.state = state;
+            clip.state = state;
+            if (i === current) showClip(state);
           },
         });
       };
+      const showClip = state => {
+        if (state === 'asking') return void video.insertAdjacentHTML('beforeend', String(finished('asking')));
+        if (state === 'ended' || state === 'left') {
+          drop();
+          return showCover(...(state === 'ended' ? ['ended', finished()] : ['idle', playButton(steps[current])]));
+        }
+        cover.dataset.state = state;
+        if (!['ready', 'playing'].includes(state)) return;
+        steps.forEach((_, i) => poster(i));
+        if (tapToPlay) addClip(current + 1);
+      };
+      /** 加载这个动作的播放器，封面等画面好了再淡出 */
+      const load = () => {
+        addClip(current);
+        showClip(clips.get(current).state);
+      };
       const play = () => {
         watching = true;
-        if (navigator.onLine) load();
-        else showCover('ended', offline);
+        drop(current + 1);
+        if (!navigator.onLine) return showCover('ended', offline);
+        showCover('loading', playButton(steps[current]));
+        load();
       };
       video.addEventListener('click', event => {
         const action = event.target.closest('[data-action]')?.dataset.action;
@@ -165,26 +203,45 @@ export function guideView(app, number, stepText) {
         closeDrawer();
         resized.disconnect();
         clearTimeout(settling);
-        stopClip?.();
+        drop();
       };
     },
   };
 }
 
-function poster(episode, step) {
-  const { src, left, top } = posterTile(episode, step);
-  return html`<div class="poster-frame"><img class="poster" src="${src}" alt="" referrerpolicy="no-referrer" style="left: ${left}%; top: ${top}%"></div>`;
-}
-
-/** 预览图加载不了就换成这一集的封面，还不行就只留底色 */
-function mountPoster(root, episode) {
-  const image = root.querySelector('.poster');
-  image.addEventListener('error', () => {
-    image.className = 'poster-fallback';
-    image.removeAttribute('style');
-    image.addEventListener('error', () => image.remove(), { once: true });
-    image.src = thumbnailURL(episode);
-  }, { once: true });
+/**
+ * 每个动作的封面。拼图加载好就把用到它的几格都剪下来放着，翻到哪个都能马上显示，不会先黑一下。
+ * 返回 poster(i)：第 i 个动作的封面，还没有的话这时开始加载。
+ */
+function posterSet(episode) {
+  const tiles = episode.steps.map(step => ({ ...posterTile(episode, step), canvas: document.createElement('canvas') }));
+  const sheets = new Set();
+  const draw = async (src, crop) => {
+    const image = new Image();
+    image.referrerPolicy = 'no-referrer';
+    image.src = src;
+    await image.decode();
+    if (crop) noteSheetTime(performance.getEntriesByName(image.src)[0]?.duration ?? 0);
+    return ({ canvas, ...tile }) => {
+      const { x, y, width, height } = crop ? tile : { x: 0, y: 0, width: image.naturalWidth, height: image.naturalHeight };
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(image, x, y, width, height, 0, 0, canvas.width, canvas.height);
+    };
+  };
+  for (const { canvas } of tiles) canvas.className = 'poster';
+  return i => {
+    const { src, canvas } = tiles[i];
+    if (!sheets.has(src)) {
+      sheets.add(src);
+      const mine = tiles.filter(tile => tile.src === src);
+      // 拼图加载不了就换成这一集的封面，还不行就只留底色，下次翻到再试
+      draw(src, true)
+        .catch(() => (sheets.delete(src), draw(thumbnailURL(episode), false)))
+        .then(paint => mine.forEach(paint), () => {});
+    }
+    return canvas;
+  };
 }
 
 function playButton(step) {

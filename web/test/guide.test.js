@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog } from './fixtures.js';
-import { clipURL, createClipClock, landing, posterTile, rubberBand, springAt, stepIndex, usesPhonePlayer } from '../js/guide.js';
+import { clipURL, createClipClock, landing, phoneSeekTime, posterTile, rubberBand, springAt, stepIndex, usesPhonePlayer } from '../js/guide.js';
 
 const first = catalog.episode(1);
 
@@ -57,11 +57,22 @@ test('认得出哪些设备会用手机版播放器', () => {
 test('封面取预览图里对应的那一格，第 100 格起在第二张拼图', () => {
   const at = posterAt => posterTile(first, { posterAt });
   assert.equal(at(269).src, first.previews[0]);
-  assert.equal(at(269).top, -400);
-  assert.equal(Math.round(at(269).left), -1688);
+  assert.equal(at(269).y, 4 * 270);
+  assert.equal(Math.round(at(269).x), 5 * 480 + 164);
   assert.equal(at(593).src, first.previews[0]);
   assert.equal(at(594).src, first.previews[1]);
-  assert.equal(at(660).top, -100);
+  assert.equal(at(660).y, 270);
+});
+
+test('封面盖多久跟着网速走：快的 1.8 秒，慢的更久，最多 5 秒', () => {
+  // [拼图用时, 播放器页面加载用时, 实测最慢多久画面才对]
+  for (const [sheet, load, right] of [[134, 300, 1410], [481, 790, 1780], [814, 1030, 2630], [1940, 1940, 4850]]) {
+    assert.ok(phoneSeekTime(sheet, load) >= right, `下载好拼图后，${sheet} 毫秒`);
+    assert.ok(phoneSeekTime(3, load) >= right - 60, `拼图在缓存里，${load} 毫秒`);
+  }
+  assert.equal(phoneSeekTime(134, 300), 1800);
+  assert.equal(phoneSeekTime(0, 0), 1800);
+  assert.equal(phoneSeekTime(9000, 9000), 5000);
 });
 
 const run = (clock, seconds, state = {}) => {
