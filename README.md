@@ -138,7 +138,8 @@ FitnessApp/ FitnessWatch/ project.yml   原 iOS + Apple Watch 版（已停更）
 
 - `start` 和 `end` 是这个动作在原视频里的起止秒数，按顺序排，不能重叠
 - `posterAt` 是拿原视频第几秒的画面当封面。画面取自 B 站拖进度条时的预览图，地址写在这一集的 `previews` 里，可以从 `https://api.bilibili.com/x/player/videoshot?bvid=BV号&index=1` 查到
-- B 站播放器不能指定结束时间，也不告诉外面播到哪，所以结束是 app 自己计时的，可能差几秒；中途暂停或拖动过就只提示，不自动停
+- 有 `steps` 的那一集还要填 `aid` 和 `cid`，少了手机上放不出来。`https://api.bilibili.com/x/web-interface/view?bvid=BV号` 里两个都有
+- 手机上播放器会准点停在 `end`；电脑版不能指定结束时间。两边都不告诉外面播到哪，所以放完后的提示是 app 自己计时的，可能差几秒；中途暂停或拖动过就只提示，不自动停
 
 </details>
 

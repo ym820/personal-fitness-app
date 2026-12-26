@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog } from './fixtures.js';
-import { clipURL, createClipClock, landing, posterTile, rubberBand, springAt, stepIndex } from '../js/guide.js';
+import { clipURL, createClipClock, landing, posterTile, rubberBand, springAt, stepIndex, usesPhonePlayer } from '../js/guide.js';
 
 const first = catalog.episode(1);
 
@@ -27,10 +27,25 @@ test('网址里的步骤号从 1 数，没写、写错、超出范围都落在�
   assert.equal(stepIndex(first, '99'), 4);
 });
 
-test('播放地址从这一段的起点开始', () => {
-  const url = new URL(clipURL(first, first.steps[1]));
-  assert.equal(url.searchParams.get('bvid'), 'BV1S8ArzREru');
-  assert.equal(url.searchParams.get('t'), '305');
+test('播放地址从这一段的起点放到终点', () => {
+  const query = new URL(clipURL(first, first.steps[1])).searchParams;
+  assert.equal(query.get('bvid'), 'BV1S8ArzREru');
+  assert.equal(query.get('t'), '305');
+  assert.equal(query.get('endTime'), '727');
+});
+
+test('手机版播放器要的 aid、cid 都带上，autoplay 写成 true', () => {
+  const query = new URL(clipURL(first, first.steps[0])).searchParams;
+  assert.equal(query.get('aid'), '116136050103658');
+  assert.equal(query.get('cid'), '36300655677');
+  assert.equal(query.get('autoplay'), 'true');
+});
+
+test('认得出哪些设备会用手机版播放器', () => {
+  const safari = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6';
+  assert.ok(usesPhonePlayer(`Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) ${safari} Mobile/15E148 Safari/604.1`));
+  assert.ok(usesPhonePlayer('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'));
+  assert.ok(!usesPhonePlayer(`Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${safari} Safari/605.1.15`));
 });
 
 test('封面取预览图里对应的那一格，第 100 格起在第二张拼图', () => {
@@ -66,6 +81,13 @@ test('没能自动播放、点了才开始的，从点的那一刻算起', () =>
   const clock = createClipClock(10);
   run(clock, 5);
   assert.equal(run(clock, 9, { touching: true }), 'playing');
+  assert.equal(run(clock, 1, { touching: true }), 'asking');
+});
+
+test('iPhone 上点了播放才开始计时，一直没点就一直等', () => {
+  const clock = createClipClock(20, { waitsForTap: true });
+  assert.equal(run(clock, 60), 'playing');
+  assert.equal(run(clock, 19, { touching: true }), 'playing');
   assert.equal(run(clock, 1, { touching: true }), 'asking');
 });
 
