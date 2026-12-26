@@ -8,7 +8,7 @@ const FLICK = 40;
 const TRAIL_MS = 80;
 
 /**
- * 教学页下面的抽屉：往下拖收起要点、视频放大，往上拉再弹出来。整张卡片和封面都能拖，拖动条也能点。
+ * 教学页下面的抽屉：一开始收着，视频是大的；往上拉弹出要点，往下拖再收起来。整张卡片和封面都能拖，拖动条也能点。
  *
  * at 是收起了多少，0 是要点全露出来，1 是只剩动作名和组数。拖动和松手后的滑动只改 transform，
  * 停稳了才加上 folded 类换成真正的尺寸，播放器只重排一次。
@@ -27,9 +27,9 @@ export function mountDrawer(lesson, onFlick) {
   let drop = 0;
   /** 视频在两种状态下的位置，[弹出, 收起] */
   let frames = [];
-  let at = 0;
-  let goal = 0;
-  let folded = false;
+  let at = 1;
+  let goal = 1;
+  let folded = true;
   let animation = null;
   let gesture = null;
   let dragged = false;

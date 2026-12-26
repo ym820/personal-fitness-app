@@ -1,43 +1,85 @@
 import { html } from '../dom.js';
 import { watchURL } from '../catalog.js';
-import { clipURL, createClipClock, usesPhonePlayer, waitsForTap } from '../guide.js';
+import { clipURL, createClipClock, usesPhonePlayer } from '../guide.js';
 
-/** 播放器页面加载完到真正开始放，大约要这么久 */
-const START_DELAY_SECONDS = 2;
+/** 播放器页面加载完后，大约还要这么久才能点 */
+const SETTLE_MS = 1000;
+/** 这么久还没加载完就不等了，拿走封面，让人看到播放器自己的样子 */
+const GIVE_UP_MS = 12000;
+/**
+ * 手机版播放器先从 0 秒放起，再跳到这一段的起点，中间会卡一下。这么久以后画面才对：
+ * 实测 30 Mbps 下 1.5 到 1.9 秒，10 Mbps 下 2 到 2.9 秒，4 Mbps 下 4 到 5 秒。
+ * 网速问不到，拿播放器页面加载用了多久来估，见 seekTime
+ */
+const PHONE_SEEK_MS = 2400;
+const PHONE_SEEK_MAX_MS = 5000;
+/** 电脑版是跳好了再放，页面加载完很快就有画面 */
+const DESKTOP_SEEK_MS = 900;
+/** 从开始放到真正有画面的时间，算片段放完时要加上 */
+const PHONE_START_DELAY_SECONDS = 3;
+const DESKTOP_START_DELAY_SECONDS = 2;
+
+/** 播放器页面加载得最慢的一次。第一次最准，后面几次有缓存，会偏快 */
+let slowestLoad = 0;
+const seekTime = phone => phone
+  ? Math.min(Math.max(PHONE_SEEK_MS, slowestLoad * 1.75), PHONE_SEEK_MAX_MS)
+  : DESKTOP_SEEK_MS;
 
 /**
- * 在 box 里放一个动作的讲解片段，返回停止计时的函数（播放器由调用方换掉）。
- * 放完调 onEnd；中途碰过播放器、计时不准时改调 onAsk，视频继续放；去 B 站看原视频时调 onLeave。
+ * 在 box 里加载一个动作的讲解片段，返回停止计时的函数（播放器由调用方清掉）。
+ * 播放器不告诉外面任何事，只能按时间和有没有点到它来猜，走到哪一步就调 onChange：
+ *   ready     加载好了，等人点它（只有 tapToPlay 时有；不然加载好就自己放）
+ *   starting  开始放了，但画面还没跳到起点
+ *   playing   画面对了，可以拿走封面
+ *   ended     放完了
+ *   asking    差不多放完了，但中途碰过播放器，计时不准
+ *   left      去 B 站看原视频了
  */
-export function playClip(box, { episode, step, onEnd, onAsk, onLeave }) {
+export function playClip(box, { episode, step, tapToPlay, onChange }) {
+  const phone = usesPhonePlayer(navigator.userAgent);
   // 电脑版播放器右上角自带「进入哔哩哔哩」，手机版没有，不能盖一个看不见的链接
-  const link = usesPhonePlayer(navigator.userAgent) ? '' : html`<a class="to-source" href="${watchURL(episode)}?t=${step.start}"
+  const link = phone ? '' : html`<a class="to-source" href="${watchURL(episode)}?t=${step.start}"
     target="_blank" rel="noopener" draggable="false" aria-label="去 B 站看原视频"></a>`;
   // sandbox 里不给弹窗权限：手机上点视频画面会跳去 B 站，这样只会暂停
-  box.innerHTML = String(html`<iframe src="${clipURL(episode, step)}" title="${step.nameZh}讲解视频"
+  box.innerHTML = String(html`<iframe src="${clipURL(episode, step, !tapToPlay)}" title="${step.nameZh}讲解视频"
     sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; fullscreen" allowfullscreen></iframe>${link}`);
   const frame = box.firstElementChild;
   // 等链接打开了再停掉这边的视频，不然两边一起出声
-  box.querySelector('.to-source')?.addEventListener('click', () => setTimeout(onLeave));
-  const clock = createClipClock(step.end - step.start + START_DELAY_SECONDS, { waitsForTap: waitsForTap(navigator.userAgent) });
-  let timer;
-  let stopped = false;
-  const stop = () => {
-    stopped = true;
-    clearInterval(timer);
+  box.querySelector('.to-source')?.addEventListener('click', () => setTimeout(onChange, 0, 'left'));
+  const delay = phone ? PHONE_START_DELAY_SECONDS : DESKTOP_START_DELAY_SECONDS;
+  const clock = createClipClock(step.end - step.start + delay, { waitsForTap: tapToPlay });
+  const inserted = performance.now();
+  let phase = 'loading';
+  /** 进入这一步的时刻 */
+  let since = inserted;
+  let last = inserted;
+  let loaded = false;
+  const enter = next => {
+    phase = next;
+    since = performance.now();
+    onChange(next);
   };
   frame.addEventListener('load', () => {
-    if (stopped) return;
-    let last = performance.now();
-    timer = setInterval(() => {
-      const now = performance.now();
-      const state = clock.tick(now - last, { visible: !document.hidden, touching: document.activeElement === frame });
-      last = now;
-      if (state === 'playing') return;
-      stop();
-      if (state === 'ended') onEnd();
-      else onAsk();
-    }, 500);
-  }, { once: true });
-  return stop;
+    // 手机上会从一个地址转到另一个，可能加载完两次，按后一次算
+    loaded = true;
+    if (phase !== 'loading') return;
+    since = performance.now();
+    slowestLoad = Math.max(slowestLoad, since - inserted);
+  });
+  const timer = setInterval(() => {
+    const now = performance.now();
+    const waited = now - since;
+    const touching = document.activeElement === frame;
+    const state = loaded ? clock.tick(now - last, { visible: !document.hidden, touching }) : 'playing';
+    last = now;
+    if (!loaded && waited >= GIVE_UP_MS && phase === 'loading') enter('playing');
+    else if (loaded && phase === 'loading' && !tapToPlay) enter('starting');
+    else if (loaded && phase === 'loading' && waited >= SETTLE_MS) enter('ready');
+    else if (phase === 'ready' && touching) enter('starting');
+    else if (phase === 'starting' && waited >= seekTime(phone)) enter('playing');
+    if (state === 'playing') return;
+    clearInterval(timer);
+    onChange(state);
+  }, 100);
+  return () => clearInterval(timer);
 }

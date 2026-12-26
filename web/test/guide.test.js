@@ -41,6 +41,12 @@ test('手机版播放器要的 aid、cid 都带上，autoplay 写成 true', () =
   assert.equal(query.get('autoplay'), 'true');
 });
 
+test('提前加载时不自动播放，iPhone 上用分段的视频流', () => {
+  const query = new URL(clipURL(first, first.steps[0], false)).searchParams;
+  assert.equal(query.get('autoplay'), 'false');
+  assert.equal(query.get('useHls'), 'true');
+});
+
 test('认得出哪些设备会用手机版播放器', () => {
   const safari = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6';
   assert.ok(usesPhonePlayer(`Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) ${safari} Mobile/15E148 Safari/604.1`));
