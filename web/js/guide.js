@@ -20,9 +20,23 @@ export function posterTile(episode, step) {
   };
 }
 
-/** B 站外链播放器，从这一段的起点自动播放。它没有「结束时间」参数，结束靠 createClipClock */
+/**
+ * B 站外链播放器，从这一段的起点自动播放。同一个地址，手机上会转到另一个播放器，两边认的参数不一样：
+ * 手机版要同时有 aid 和 cid，只给 bvid 会去查视频信息，被拦下后就放「非常抱歉」的报错视频；
+ * autoplay 只认 true；后面几个参数只有手机版认，电脑版关弹幕用 danmaku=0。
+ * 不能自动出声时，autoplayMode=unmuted 是停在开头等人点，点了就有声音；
+ * 不写的话有时停住、有时静音放，静音后要先暂停才能点到喇叭。
+ */
 export const clipURL = (episode, step) =>
-  `https://player.bilibili.com/player.html?bvid=${episode.id}&t=${step.start}&autoplay=1&danmaku=0`;
+  `https://player.bilibili.com/player.html?bvid=${episode.id}&aid=${episode.aid}&cid=${episode.cid}`
+  + `&t=${step.start}&autoplay=true&danmaku=0`
+  + `&endTime=${step.end}&autoplayMode=unmuted&danmakuClosed=true&noToast=true`;
+
+/** B 站会不会转到手机版播放器，判断方法和它自己的一样 */
+export const usesPhonePlayer = userAgent => /AppleWebKit.*Mobile/.test(userAgent);
+
+/** iPhone 不让网页自动出声，播放器会停在开头，等人点了才放 */
+export const waitsForTap = userAgent => /iPhone|iPad|iPod/.test(userAgent);
 
 /** 刚打开就点了播放器，多半是没能自动播放、手动点的开始 */
 const LATE_START_MS = 8000;
@@ -31,8 +45,9 @@ const LATE_START_MS = 8000;
  * 估计一段放完了没有。播放器不告诉外面播到哪，只能自己计时：
  * 没碰过播放器，时间到了就是放完了（ended），可以关掉；
  * 碰过就可能暂停或拖动过，计时不准，只提示（asking），不打断。
+ * waitsForTap 时点了播放器才开始计时。
  */
-export function createClipClock(seconds) {
+export function createClipClock(seconds, { waitsForTap = false } = {}) {
   let elapsed = 0;
   let touched = false;
   return {
@@ -41,6 +56,7 @@ export function createClipClock(seconds) {
         touched = true;
         if (elapsed < LATE_START_MS) elapsed = 0;
       }
+      if (waitsForTap && !touched) return 'playing';
       // 切到后台时视频会停；手机锁屏后回来，间隔会很长，也不能算进去
       if (visible) elapsed += Math.min(ms, 1000);
       if (elapsed < seconds * 1000) return 'playing';

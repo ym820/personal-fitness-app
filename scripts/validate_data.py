@@ -73,6 +73,8 @@ def main():
             continue
         if episode["platform"] != "bilibili" or not episode["id"].startswith("BV"):
             errors.append(f"{where}: 只支持 B 站视频，id 应该是 BV 号")
+        if episode["steps"] and not all(isinstance(episode.get(key), int) for key in ("aid", "cid")):
+            errors.append(f"{where}: 有 steps 就要有 aid 和 cid，不然手机上放不出来")
         previous = 0
         for step in episode["steps"]:
             missing = [key for key in ("nameZh", "posterAt", "start", "end", "setsZh", "repsZh", "tipsZh") if not step.get(key)]
