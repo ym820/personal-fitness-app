@@ -7,7 +7,7 @@ rm -rf _site
 mkdir -p _site/data _site/img
 cp -R web/. _site/
 rm -rf _site/test _site/package.json
-cp Packages/FitnessCore/Sources/FitnessCore/Resources/{exercises,plan,videos}.json _site/data/
+cp Packages/FitnessCore/Sources/FitnessCore/Resources/{exercises,plan,videos,guide}.json _site/data/
 cp FitnessApp/Assets.xcassets/ExerciseImages/*.imageset/*.svg _site/img/
 cp FitnessApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png _site/icon.png
 

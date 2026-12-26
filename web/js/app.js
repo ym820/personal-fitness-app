@@ -8,8 +8,9 @@ import { exerciseView, libraryView } from './views/library.js';
 import { historyView, workoutDetailView } from './views/history.js';
 import { settingsView } from './views/settings.js';
 import { doneView, workoutView } from './views/workout.js';
-import { navKind } from './nav.js';
+import { navKind, section } from './nav.js';
 import { cardioView } from './views/cardio.js';
+import { guideView } from './views/guide.js';
 
 /** localStorage 能用就用；无痕模式等情况下用内存代替，并显示提示 */
 function pickStorage() {
@@ -33,13 +34,18 @@ const app = {
     if (location.hash === hash) render();
     else location.hash = hash;
   },
+  /** 只改网址、不换页，也不多一条返回记录。用来把搜索词留在网址里 */
+  replaceHash(hash) {
+    history.replaceState(history.state, '', hash);
+    currentHash = hash;
+  },
   refresh: () => render(),
   sync: () => syncNow(),
 };
 
 const routes = [
   [/^#\/today$/, todayView],
-  [/^#\/library$/, libraryView],
+  [/^#\/library(?:\?q=(.*))?$/, libraryView],
   [/^#\/exercise\/([^/]+)$/, exerciseView],
   [/^#\/history$/, historyView],
   [/^#\/history\/([^/]+)$/, workoutDetailView],
@@ -47,10 +53,11 @@ const routes = [
   [/^#\/workout$/, workoutView],
   [/^#\/done\/([^/]+)$/, doneView],
   [/^#\/cardio$/, cardioView],
+  [/^#\/guide\/(\d+)(?:\/(\d+))?$/, guideView],
 ];
 
 /** 详情页、设置页等高亮哪个标签 */
-const TAB_FOR = { exercise: 'library', settings: 'history', workout: 'today', done: 'today', cardio: 'today' };
+const TAB_FOR = { exercise: 'library', guide: 'library', settings: 'history', workout: 'today', done: 'today', cardio: 'today' };
 
 let cleanup = null;
 
@@ -61,14 +68,14 @@ function render() {
   const found = routes.map(([pattern, view]) => [hash.match(pattern), view]).find(([m]) => m);
   if (!found) return app.navigate('#/today');
   const [match, view] = found;
-  const page = view(app, ...match.slice(1).map(decodeURIComponent));
+  const page = view(app, ...match.slice(1).map(part => decodeURIComponent(part ?? '')));
   main.innerHTML = String(page.html);
   cleanup = page.mount?.(main) ?? null;
 
-  const section = hash.split('/')[1];
-  const tab = TAB_FOR[section] ?? section;
+  const name = section(hash);
+  const tab = TAB_FOR[name] ?? name;
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
-  document.body.classList.toggle('in-workout', section === 'workout' || section === 'done');
+  document.body.classList.toggle('in-workout', name === 'workout' || name === 'done');
 }
 
 /** 每个页面离开时的滚动位置，返回时回到原处 */

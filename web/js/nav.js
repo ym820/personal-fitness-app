@@ -1,13 +1,14 @@
 /** 每个页面在第几层：标签页是 0，从标签页点进去的是 1 */
-const DEPTH = { today: 0, library: 0, history: 0, exercise: 1, settings: 1, workout: 1, done: 1, cardio: 1 };
+const DEPTH = { today: 0, library: 0, history: 0, exercise: 1, settings: 1, workout: 1, done: 1, cardio: 1, guide: 1 };
 
-const section = hash => (hash || '#/today').split('/')[1] ?? '';
+/** 网址里的页面名，不含 ?q= 这类参数 */
+export const section = hash => (hash || '#/today').split(/[/?]/)[1] ?? '';
 
 /** 历史记录详情（#/history/id）比历史列表深一层 */
 function depth(hash) {
-  const parts = (hash || '#/today').split('/');
-  if (parts[1] === 'history' && parts.length > 2) return 1;
-  return DEPTH[parts[1]] ?? 0;
+  const name = section(hash);
+  if (name === 'history' && hash.split('/').length > 2) return 1;
+  return DEPTH[name] ?? 0;
 }
 
 /**

@@ -1,5 +1,6 @@
 import { mergeWorkouts, sameWorkouts } from './merge.js';
 import { validCardio } from './cardio.js';
+import { section } from './nav.js';
 
 const FILE = 'workouts.json';
 
@@ -137,11 +138,10 @@ function errorFor(response) {
 }
 
 /**
- * 同步结束后要不要重新显示当前页面。动作库和训练页不受同步结果影响（训练页还有输入框和倒计时），
+ * 同步结束后要不要重新显示当前页面。动作库、教学和训练页不受同步结果影响（教学可能在放视频，训练页有输入框和倒计时），
  * 正在输入时（比如在设置里改仓库名）也不刷新，免得把输入清掉。
  */
 export function refreshAfterSync(hash, typing) {
   if (typing) return false;
-  const section = (hash || '#/today').split('/')[1];
-  return !['library', 'exercise', 'workout'].includes(section);
+  return !['library', 'exercise', 'guide', 'workout'].includes(section(hash));
 }

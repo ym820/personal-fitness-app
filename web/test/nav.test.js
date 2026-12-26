@@ -10,6 +10,15 @@ test('从列表点进详情是 forward，返回是 back', () => {
   assert.equal(navKind('#/today', '#/workout'), 'forward');
   assert.equal(navKind('#/today', '#/cardio'), 'forward');
   assert.equal(navKind('#/cardio', '#/today'), 'back');
+  assert.equal(navKind('#/library', '#/guide/1'), 'forward');
+  assert.equal(navKind('#/guide/1/3', '#/library'), 'back');
+});
+
+test('动作库网址带搜索词时和不带一样', () => {
+  assert.equal(navKind('#/library?q=leg', '#/exercise/Leg_Press'), 'forward');
+  assert.equal(navKind('#/exercise/Leg_Press', '#/library?q=a%2Fb'), 'back');
+  assert.equal(navKind('#/library?q=leg', '#/library'), 'none');
+  assert.equal(navKind('#/library?q=leg', '#/today'), 'fade');
 });
 
 test('切标签、训练到完成是 fade', () => {

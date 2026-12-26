@@ -1,6 +1,6 @@
 import { html } from '../dom.js';
 import * as F from '../format.js';
-import { confirmSheet, stats, templateName } from './common.js';
+import { CHEVRON, confirmSheet, templateName } from './common.js';
 import { cardioName, isCardio } from '../cardio.js';
 
 export function historyView(app) {
@@ -17,13 +17,14 @@ export function historyView(app) {
             ${dayBadge(w.date)}
             <div class="row-text">
               <strong>${title(catalog, w)}</strong>
-              <span>${F.dateTime(w.date)}</span>
+              <span>${F.weekday(w.date)}</span>
             </div>
             ${isCardio(w)
               ? html`<div class="row-end num"><b>${F.minutes(w.durationSeconds)}<small>分钟</small></b><span>${cardioNote(w.cardio)}</span></div>`
               : html`<div class="row-end num"><b>${w.sets.length}<small>组</small></b><span>${F.duration(w.durationSeconds)}</span></div>`}
+            ${CHEVRON}
           </a></li>`)}</ul>`
-        : html`<div class="empty"><strong>还没有训练记录</strong><p>完成一次训练后会出现在这里</p></div>`}`,
+        : html`<div class="empty"><strong>还没有训练记录</strong><p>完成一次训练后会出现在这里</p><a class="button primary" href="#/today">查看今天的训练</a></div>`}`,
   };
 }
 
@@ -35,9 +36,11 @@ export function workoutDetailView(app, id) {
   return {
     html: html`
       <nav class="navbar"><a class="back" href="#/history">‹ 记录</a></nav>
-      <p class="eyebrow">${F.dateLong(workout.date)}</p>
-      <h1 class="large-title">${title(catalog, workout)}</h1>
-      ${isCardio(workout) ? cardioStats(workout) : strengthDetail(catalog, workout)}
+      <header class="detail-head">
+        <h1 class="large-title">${title(catalog, workout)}</h1>
+        <p class="meta num"><span>${F.dateLong(workout.date)}</span>${isCardio(workout) ? '' : html`<span>用时 ${F.duration(workout.durationSeconds)}</span>`}</p>
+      </header>
+      ${isCardio(workout) ? cardioDetail(workout) : strengthDetail(catalog, workout)}
       <button class="button destructive" data-action="delete">删除这次训练</button>`,
     mount(root) {
       root.querySelector('[data-action=delete]').addEventListener('click', async () => {
@@ -50,7 +53,7 @@ export function workoutDetailView(app, id) {
   };
 }
 
-const title = (catalog, w) => (isCardio(w) ? `有氧 · ${cardioName(w.cardio?.type)}` : templateName(catalog, w.templateId));
+const title = (catalog, w) => (isCardio(w) ? cardioName(w.cardio?.type) : templateName(catalog, w.templateId));
 
 /** 列表右下角：有距离显示距离，否则显示卡路里 */
 function cardioNote(cardio = {}) {
@@ -59,22 +62,22 @@ function cardioNote(cardio = {}) {
   return '';
 }
 
-function cardioStats(workout) {
-  const c = workout.cardio ?? {};
-  return stats([
-    [F.minutes(workout.durationSeconds), '分钟'],
-    [c.distanceMi ? F.number(c.distanceMi) : '—', '英里'],
-    [c.calories ? F.number(c.calories) : '—', '千卡'],
-  ]);
+/** 没填的距离、卡路里不显示 */
+function cardioDetail(workout) {
+  const { distanceMi, calories } = workout.cardio ?? {};
+  const pairs = [
+    ['时长', `${F.minutes(workout.durationSeconds)} 分钟`],
+    distanceMi && ['距离', `${F.number(distanceMi)} 英里`],
+    calories && ['卡路里', `${F.number(calories)} 千卡`],
+  ].filter(Boolean);
+  return html`<ul class="group">${pairs.map(([label, text]) => html`<li class="pair"><span>${label}</span><span class="num">${text}</span></li>`)}</ul>`;
 }
 
 function strengthDetail(catalog, workout) {
-  return html`
-      ${stats([[F.duration(workout.durationSeconds), '时长'], [workout.sets.length, '组'], [F.number(F.volume(workout.sets)), '总重量 lb']])}
-      ${F.groupSets(workout.sets).map(group => {
+  return html`${F.groupSets(workout.sets).map(group => {
         const exercise = catalog.exercise(group.exerciseId);
         return html`
-          <h3 class="section-header">${exercise ? `${exercise.nameZh} · ${exercise.nameEn}` : group.exerciseId}</h3>
+          <h3 class="section-header">${exercise?.nameZh ?? group.exerciseId}</h3>
           <ul class="group">${group.sets.map(set => html`<li class="pair"><span>第 ${set.setIndex + 1} 组</span><span class="num">${F.setText(set, exercise)}</span></li>`)}</ul>`;
       })}`;
 }

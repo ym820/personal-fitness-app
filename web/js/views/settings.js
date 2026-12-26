@@ -11,7 +11,7 @@ export function settingsView(app) {
     html: html`
       <nav class="navbar"><a class="back" href="#/history">‹ 记录</a></nav>
       <h1 class="large-title">设置</h1>
-      <h3 class="section-header" style="margin-top:0">GitHub 同步</h3>
+      <h3 class="section-header">GitHub 同步</h3>
       <form data-form>
         <ul class="group">
           <li><label class="field"><span>仓库</span>
@@ -21,14 +21,14 @@ export function settingsView(app) {
             <input name="token" type="password" autocomplete="off" placeholder="${settings.token ? `已保存，末尾 ${settings.token.slice(-4)}` : 'github_pat_…'}">
           </label></li>
         </ul>
-        <p class="section-footer">令牌只存在这台手机上。只需要这个仓库的 Contents 读写权限。令牌留空保存会保留原来的令牌。</p>
+        <p class="section-footer">令牌需要这个仓库的 Contents 读写权限。</p>
         <div class="stack"><button class="button primary" type="submit">保存并同步</button></div>
       </form>
-      <h3 class="section-header">状态</h3>
-      <ul class="group"><li class="pair"><span>同步</span><span class="secondary">${statusText(settings, status, app.syncing)}</span></li></ul>
-      ${status.error ? html`<p class="section-footer error">${status.error}</p>` : ''}
       ${settings.token
-        ? html`<div class="stack">
+        ? html`
+          <ul class="group sync-status"><li class="pair"><span>上次同步</span><span class="secondary">${statusText(status, app.syncing)}</span></li></ul>
+          ${status.error ? html`<p class="section-footer error">${status.error}</p>` : ''}
+          <div class="stack">
             <button class="button" data-action="sync">立即同步</button>
             <button class="button destructive" data-action="clear">清除令牌</button>
           </div>`
@@ -57,8 +57,7 @@ export function settingsView(app) {
   };
 }
 
-function statusText(settings, status, syncing) {
-  if (!settings.token) return '未开启同步';
+function statusText(status, syncing) {
   if (syncing) return '正在同步…';
-  return status.lastSuccessAt ? `上次成功：${F.dateTime(status.lastSuccessAt)}` : '还没有同步成功过';
+  return status.lastSuccessAt ? F.dateTime(status.lastSuccessAt) : '还没有成功过';
 }

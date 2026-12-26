@@ -8,11 +8,16 @@ export const thumb = (exercise, size = '') => html`<span class="thumb ${size}">$
 
 export const templateName = (catalog, id) => catalog.template(id)?.nameZh ?? id;
 
-/** 两位序号：01、02… */
-export const index2 = i => String(i + 1).padStart(2, '0');
+/** 整行可点时，行尾的箭头 */
+export const CHEVRON = html`<span class="chevron" aria-hidden="true">›</span>`;
 
-/** 一行数字统计：[[数值, 说明], …] */
-export const stats = items => html`<div class="stats num">${items.map(([value, label]) => html`<div><b>${value}</b><span>${label}</span></div>`)}</div>`;
+/** 「返回」按钮：回到来的那一页；直接打开这一页、没有上一页时去 fallback */
+export function mountBack(root, app, fallback) {
+  root.querySelector('[data-action=back]').addEventListener('click', () => {
+    if (history.length > 1) history.back();
+    else app.navigate(fallback);
+  });
+}
 
 /**
  * 代替系统的 confirm()：从底部弹出的确认框，和换动作的列表一个样式。

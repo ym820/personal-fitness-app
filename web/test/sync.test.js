@@ -189,6 +189,8 @@ test('同步结束后：动作库和训练页不刷新，正在输入时不刷�
   assert.equal(refreshAfterSync('#/done/abc', false), true);
   assert.equal(refreshAfterSync('#/settings', true), false);
   assert.equal(refreshAfterSync('#/library', false), false);
+  assert.equal(refreshAfterSync('#/library?q=leg', false), false);
   assert.equal(refreshAfterSync('#/exercise/Leg_Press', false), false);
+  assert.equal(refreshAfterSync('#/guide/1/2', false), false);
   assert.equal(refreshAfterSync('#/workout', false), false);
 });
