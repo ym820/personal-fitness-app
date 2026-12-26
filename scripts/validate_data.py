@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""检查 exercises.json、plan.json 和示范图是否一致。
+"""检查 exercises.json、plan.json、videos.json、guide.json 和示范图是否一致。
 
 用法：python3 scripts/validate_data.py
 """
@@ -63,6 +63,32 @@ def main():
                 errors.append(f"videos.json: {exercise_id} 的 B 站 id 应该是 BV 号")
             if video.get("platform") == "douyin" and not str(video.get("id", "")).isdigit():
                 errors.append(f"videos.json: {exercise_id} 的抖音 id 应该是一串数字")
+
+    guide = json.loads((RESOURCES / "guide.json").read_text())
+    for episode in guide["episodes"]:
+        where = f"guide.json 第 {episode.get('number', '?')} 集"
+        missing = [key for key in ("number", "nameZh", "platform", "id", "durationSeconds", "thumbnail") if not episode.get(key)]
+        if missing:
+            errors.append(f"{where}: 缺少 {missing}")
+            continue
+        if episode["platform"] != "bilibili" or not episode["id"].startswith("BV"):
+            errors.append(f"{where}: 只支持 B 站视频，id 应该是 BV 号")
+        previous = 0
+        for step in episode["steps"]:
+            missing = [key for key in ("nameZh", "posterAt", "start", "end", "setsZh", "repsZh", "tipsZh") if not step.get(key)]
+            if missing:
+                errors.append(f"{where}: {step.get('nameZh', '?')} 缺少 {missing}")
+                continue
+            if not previous <= step["start"] < step["end"] <= episode["durationSeconds"]:
+                errors.append(f"{where}: {step['nameZh']} 的起止时间不对，或者和上一段重叠")
+            if not step["start"] <= step["posterAt"] <= step["end"]:
+                errors.append(f"{where}: {step['nameZh']} 的 posterAt 不在这一段里")
+            if (step["posterAt"] // 6 + 1) // 100 >= len(episode.get("previews", [])):
+                errors.append(f"{where}: {step['nameZh']} 的 posterAt 超出了 previews 的范围")
+            if not 3 <= len(step["tipsZh"]) <= 6:
+                errors.append(f"{where}: {step['nameZh']} 的 tipsZh 应该有 3 到 6 条")
+            previous = step["end"]
+
     for template in plan["templates"]:
         for item in template["exercises"]:
             if item["exerciseId"] not in known:

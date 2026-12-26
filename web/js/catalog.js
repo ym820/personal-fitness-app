@@ -6,7 +6,7 @@ export const BODY_PARTS = [
 /** 加重步长大于 0 的是负重动作，自重动作为 0 */
 export const isWeighted = exercise => exercise.increment > 0;
 
-export function makeCatalog({ exercises, plan, videos = {} }) {
+export function makeCatalog({ exercises, plan, videos = {}, guide }) {
   const byId = new Map(exercises.map(e => [e.id, e]));
   return {
     exercises,
@@ -14,6 +14,8 @@ export function makeCatalog({ exercises, plan, videos = {} }) {
     exercise: id => byId.get(id),
     template: id => plan.templates.find(t => t.id === id),
     videosFor: id => videos[id] ?? [],
+    guide,
+    episode: number => guide.episodes.find(e => e.number === number),
   };
 }
 
@@ -23,8 +25,8 @@ export async function loadCatalog(base = 'data/') {
     if (!response.ok) throw new Error(`读取 ${name}.json 失败（${response.status}）`);
     return response.json();
   };
-  const [exercises, plan, videos] = await Promise.all(['exercises', 'plan', 'videos'].map(get));
-  return makeCatalog({ exercises, plan, videos });
+  const [exercises, plan, videos, guide] = await Promise.all(['exercises', 'plan', 'videos', 'guide'].map(get));
+  return makeCatalog({ exercises, plan, videos, guide });
 }
 
 export function filterExercises(exercises, query) {

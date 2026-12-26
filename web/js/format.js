@@ -33,9 +33,11 @@ const formatter = options => new Intl.DateTimeFormat('zh-CN', options);
 const SHORT = formatter({ month: 'long', day: 'numeric', weekday: 'short' });
 const DATE_TIME = formatter({ month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 const LONG = formatter({ year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const WEEKDAY = formatter({ weekday: 'short' });
 export const dateShort = iso => SHORT.format(new Date(iso));
 export const dateTime = iso => DATE_TIME.format(new Date(iso));
 export const dateLong = iso => LONG.format(new Date(iso));
+export const weekday = iso => WEEKDAY.format(new Date(iso));
 
 /** 输入框里的次数：非负整数，否则 null */
 export function parseCount(text) {
@@ -68,6 +70,3 @@ export function setText(set, exercise) {
   const text = value(set.value, exercise?.unit ?? 'reps');
   return exercise && !isWeighted(exercise) ? text : `${text} × ${weight(set.weightLb)}`;
 }
-
-/** 总重量：每组次数 × 重量相加，自重动作重量是 0 不计入 */
-export const volume = sets => sets.reduce((sum, s) => sum + s.value * s.weightLb, 0);

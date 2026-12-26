@@ -1,0 +1,121 @@
+{
+  "nameZh": "谭成义新手四分化",
+  "episodes": [
+    {
+      "number": 1,
+      "nameZh": "胸、肩、三头",
+      "platform": "bilibili",
+      "id": "BV1S8ArzREru",
+      "durationSeconds": 1155,
+      "thumbnail": "https://i1.hdslb.com/bfs/archive/aef3c872ad138ceadf8e6431436105d685a030d1.jpg@720w.webp",
+      "previews": [
+        "https://bimp.hdslb.com/videoshotpvhdboss/36300655677_kvbtnb-0001.jpg",
+        "https://bimp.hdslb.com/videoshotpvhdboss/36300655677_kvbtnb-0002.jpg"
+      ],
+      "steps": [
+        {
+          "nameZh": "龙门架绳索夹胸",
+          "posterAt": 269,
+          "start": 193,
+          "end": 305,
+          "setsZh": "1-2 组适应，3 组正式",
+          "repsZh": "12 次，8-15 次都可以",
+          "tipsZh": [
+            "站位往里一点，在绳索的垂直位置，不要太靠前",
+            "全程挺胸，锁骨不要往里收",
+            "往大腿根的方向夹，手尽量靠着大腿",
+            "放的时候吸气，夹的时候快速呼气"
+          ]
+        },
+        {
+          "nameZh": "杠铃卧推",
+          "posterAt": 643,
+          "start": 305,
+          "end": 727,
+          "setsZh": "1 组热身，5 组正式",
+          "repsZh": "10 次左右，后几组 8 次也行",
+          "tipsZh": [
+            "握距：杠铃放下来时，小臂垂直地面",
+            "躺的位置：杠铃在眼睛和鼻子中间的上方",
+            "全握，用虎口发力，不要靠掌根",
+            "脚发力，屁股压住凳子不离开",
+            "吸满气、挺胸，不用刻意打开肋骨",
+            "尽量触胸；新手或肩膀疼，放到自己能做到的幅度就行"
+          ]
+        },
+        {
+          "nameZh": "上斜器械卧推",
+          "posterAt": 810,
+          "start": 762,
+          "end": 872,
+          "setsZh": "1 组适应，3 组正式",
+          "repsZh": "10-12 次",
+          "tipsZh": [
+            "主要练中上胸，肋骨不要打开",
+            "腰和下背用力贴住凳子，肋骨就不会翘起来",
+            "推起来之后再吸一点气，接着推",
+            "最后一组做不到之前的次数没关系，能做几次做几次"
+          ]
+        },
+        {
+          "nameZh": "杠铃实力推",
+          "posterAt": 932,
+          "start": 877,
+          "end": 1049,
+          "setsZh": "1 组热身，3 组正式",
+          "repsZh": "10-12 次",
+          "tipsZh": [
+            "握距：小臂垂直，大概在杠铃银环的位置",
+            "手腕握正，不要塌腕",
+            "两脚与髋同宽，脚尖朝前",
+            "吸气放到鼻子和嘴的中间，不用再往下",
+            "呼气快推到头顶正上方",
+            "躯干保持稳定，不要往后仰；身体不稳就不加重"
+          ]
+        },
+        {
+          "nameZh": "颈后绳索臂屈伸",
+          "posterAt": 1110,
+          "start": 1050,
+          "end": 1138,
+          "setsZh": "1 组适应，3 组正式",
+          "repsZh": "10-12 次",
+          "tipsZh": [
+            "滑轮调到最低，用三头绳；没有就用小直杆",
+            "把绳子背到颈后，往上伸直",
+            "手肘尽量抬高，往里收",
+            "下放时手肘不要动，也不要往前走",
+            "下放偏慢，起的时候偏快"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "nameZh": "背、二头",
+      "platform": "bilibili",
+      "id": "BV1mwPMzZEg8",
+      "durationSeconds": 1823,
+      "thumbnail": "https://i1.hdslb.com/bfs/archive/f93a5d1458e290df6b87261a3ab17338299e121d.jpg@720w.webp",
+      "steps": []
+    },
+    {
+      "number": 3,
+      "nameZh": "下肢",
+      "platform": "bilibili",
+      "id": "BV13nPFzCENK",
+      "durationSeconds": 937,
+      "thumbnail": "https://i1.hdslb.com/bfs/archive/d3b4e207a2570dee60a2b51beeaa35a463c4c7c5.jpg@720w.webp",
+      "steps": []
+    },
+    {
+      "number": 4,
+      "nameZh": "肩、手臂",
+      "platform": "bilibili",
+      "id": "BV192Nwz4E9n",
+      "durationSeconds": 1553,
+      "thumbnail": "https://i1.hdslb.com/bfs/archive/853475cda4c60ecbae8b396dbeac0a3e514d4e2d.jpg@720w.webp",
+      "steps": []
+    }
+  ]
+}

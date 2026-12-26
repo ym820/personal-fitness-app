@@ -16,7 +16,8 @@
 - **自动加重**：一个动作所有组都做到目标次数的上限，下次自动加一档重量
 - **训练中**：次数和重量已经预填好，点一下完成一组；组间休息倒计时，可以加时、跳过、暂停；器械被占可以先换别的动作；屏幕常亮
 - **动作库**：每个动作有起止姿势示范图、动作要点和示范视频（YouTube / B 站 / 抖音）
-- **有氧**：不想练力量的时候，在「今天」点「今天只做有氧」，记跑步机、椭圆机、单车等的时长、距离和卡路里；不影响 A / B 顺序
+- **分步教学**：动作库顶部的「谭成义新手四分化」，上面是视频，下面一个动作一张卡片，左右滑动；往下拖可以收起要点、放大视频，往上拉再弹出来；点封面就在页面里播放原视频讲这个动作的那一段，换到下一张会接着放。目前整理了第 1 集（胸、肩、三头），其余 3 集先占位
+- **有氧**：不想练力量的时候，在「今天」点「记录有氧」，记跑步机、椭圆机、单车等的时长、距离和卡路里；不影响 A / B 顺序
 - **记录**：历史训练、每组的次数和重量，可选同步到自己的 GitHub 私有仓库
 - **离线可用**：装到主屏幕后没网也能练，数据存在手机上
 
@@ -52,7 +53,7 @@ scripts/build_web.sh                     # 组装网站到 _site/
 python3 -m http.server 8000 -d _site     # 打开 http://localhost:8000/
 
 node --test web/test/*.test.js           # 单元测试
-python3 scripts/validate_data.py         # 检查动作、计划、视频数据
+python3 scripts/validate_data.py         # 检查动作、计划、视频、教学数据
 ```
 
 推送到 `main` 后，GitHub Actions（[`pages.yml`](.github/workflows/pages.yml)）跑测试、组装 `_site/` 并发布到 GitHub Pages。
@@ -61,16 +62,18 @@ python3 scripts/validate_data.py         # 检查动作、计划、视频数据
 
 ```
 web/                    网页 app
-  js/views/             各个页面：今天、训练中、动作库、记录、设置
+  js/views/             各个页面：今天、训练中、动作库、分步教学、记录、设置
   js/flow.js            一次训练的流程：做组 → 休息 → 下一组
   js/plan.js            下次练哪套、用多重
   js/sync.js            同步到 GitHub
+  js/guide.js           分步教学：从哪一秒开始放、什么时候算放完
   sw.js                 离线缓存
   test/                 单元测试
 Packages/FitnessCore/Sources/FitnessCore/Resources/
   exercises.json        动作：中英文名、器械、要点、加重档位
   plan.json             训练计划：A、B 两套，每个动作几组、目标次数
   videos.json           示范视频链接
+  guide.json            分步教学：每集的动作、组数次数、要点和片段起止时间
 FitnessApp/Assets.xcassets/ExerciseImages/   动作示范图（SVG）
 scripts/                组装网站、检查数据、下载示范图
 docs/superpowers/       设计文档和实现计划
@@ -117,6 +120,29 @@ FitnessApp/ FitnessWatch/ project.yml   原 iOS + Apple Watch 版（已停更）
 </details>
 
 <details>
+<summary>分步教学的格式</summary>
+
+`guide.json` 里每一集对应一个 B 站视频，`steps` 留空就是占位页，只给原视频链接。补一集就是把 `steps` 填上：
+
+```json
+{
+  "nameZh": "杠铃卧推",
+  "posterAt": 643,
+  "start": 305,
+  "end": 727,
+  "setsZh": "1 组热身，5 组正式",
+  "repsZh": "10 次左右，后几组 8 次也行",
+  "tipsZh": ["3 到 6 条要点"]
+}
+```
+
+- `start` 和 `end` 是这个动作在原视频里的起止秒数，按顺序排，不能重叠
+- `posterAt` 是拿原视频第几秒的画面当封面。画面取自 B 站拖进度条时的预览图，地址写在这一集的 `previews` 里，可以从 `https://api.bilibili.com/x/player/videoshot?bvid=BV号&index=1` 查到
+- B 站播放器不能指定结束时间，也不告诉外面播到哪，所以结束是 app 自己计时的，可能差几秒；中途暂停或拖动过就只提示，不自动停
+
+</details>
+
+<details>
 <summary>原 iOS + Apple Watch 版（已停更）</summary>
 
 最早做的是 SwiftUI 写的 iPhone + Apple Watch app，后来换成了网页版。代码还在仓库里，不再更新。
@@ -144,6 +170,7 @@ cd Packages/FitnessCore && swift test
 - 动作示范图：[Workout Guide](https://github.com/bryllim/workout-guide)，作者 Bryl Lim，基于 [Everkinetic](https://github.com/everkinetic/data)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。改动：裁掉了画布四周的空白（只改 SVG 的 viewBox），在 app 里按系统颜色染色，线条本身未改。改动后的图片同样按 CC BY-SA 4.0 授权。每个动作用哪两帧见 `scripts/workout_guide_frames.json`，重新下载用 `python3 scripts/fetch_images.py`。
 - 动作列表和英文说明：[free-exercise-db](https://github.com/yuhonas/free-exercise-db)（Unlicense）。中文名和动作要点根据它的英文说明翻译精简。
 - 示范视频：链接到 YouTube、B 站和抖音上的原视频，版权归原作者。
+- 分步教学：视频是 [谭成义](https://space.bilibili.com/521903482) 在 B 站发布的原视频，用 B 站官方外链播放器播放，没有下载或剪辑；动作要点根据视频内容整理。
 
 ## 许可证
 

@@ -2,7 +2,7 @@ import { html } from '../dom.js';
 import { isWeighted } from '../catalog.js';
 import { WorkoutFlow } from '../flow.js';
 import * as F from '../format.js';
-import { confirmSheet, fitLength, mountSteppers, stats, stepper, thumb } from './common.js';
+import { confirmSheet, fitLength, mountSteppers, stepper, thumb } from './common.js';
 import { elapsedSeconds, isPaused, pauseSession, resumeSession } from '../session.js';
 
 /** 新的进行中训练。id 在开始时就定下，结束时用它存记录，重复结束也只有一条 */
@@ -40,7 +40,7 @@ function header(session, flow) {
   const doneOf = id => flow.completedSets.filter(s => s.exerciseId === id).length;
   return html`
     <header class="workout-header">
-      <button class="end" data-action="end">✕ 结束</button>
+      <button class="end" data-action="end">结束</button>
       <button class="clock num" data-action="pause" aria-label="暂停">${PAUSE_ICON}<b data-elapsed>${F.duration(elapsedSeconds(session))}</b></button>
       <span class="count num">${Math.min(flow.completedSets.length + 1, flow.totalSets)} / ${flow.totalSets}</span>
     </header>
@@ -54,7 +54,7 @@ function switchSheet(app, flow) {
   const current = flow.position.exerciseIndex;
   return html`
     <dialog class="sheet" data-switch-sheet>
-      <p class="eyebrow">换一个动作</p>
+      <h2>换动作</h2>
       <ul class="list">${flow.workout.exercises.map((target, i) => {
         if (i === current) return '';
         const exercise = app.catalog.exercise(target.exerciseId);
@@ -62,9 +62,7 @@ function switchSheet(app, flow) {
         return html`<li><button class="row" data-switch-to="${i}" ${left > 0 ? '' : 'disabled'}>
           ${thumb(exercise)}
           <div class="row-text"><strong>${exercise.nameZh}</strong><span>${exercise.nameEn}</span></div>
-          <div class="row-end num">${left > 0
-            ? html`<span>还剩 ${left} 组</span><span>未完成</span>`
-            : html`<span>已完成</span>`}</div>
+          <div class="row-end num"><span>${left > 0 ? `还剩 ${left} 组` : '已完成'}</span></div>
         </button></li>`;
       })}</ul>
       <button class="button" data-action="close-sheet">取消</button>
@@ -88,17 +86,25 @@ function mountSwitch(root, app, session, flow, extra = () => ({})) {
   }
 }
 
-/** 暂停时盖住整个训练页：已练时长停住，休息倒计时也停住，只能继续或结束 */
+/**
+ * 暂停时盖住整个训练页：已练时长停住，休息倒计时也停住，只能继续或结束。
+ * 点结束时在原处换成确认的文字和按钮，不在弹层上再开一个弹层
+ */
 function pauseScreen(session, flow) {
   if (!isPaused(session)) return '';
+  const prompt = endPrompt(flow);
   return html`
     <dialog class="paused" data-paused>
-      <p class="eyebrow">已暂停</p>
+      <h2 data-paused-title>已暂停</h2>
       <p class="countdown">${F.duration(elapsedSeconds(session))}</p>
-      <span class="num">已完成 ${flow.completedSets.length} / ${flow.totalSets} 组</span>
-      <div class="stack">
-        <button class="button primary" data-action="resume">继续训练<span class="dot" aria-hidden="true">▶</span></button>
-        <button class="button" data-action="end-paused">结束训练</button>
+      <p class="num" data-paused-note>已完成 ${flow.completedSets.length} / ${flow.totalSets} 组</p>
+      <div class="stack" data-paused-actions>
+        <button class="button primary" data-action="resume">继续训练</button>
+        <button class="button" data-action="ask-end">结束训练</button>
+      </div>
+      <div class="stack" data-paused-confirm hidden>
+        <button class="button ${prompt.danger ? 'danger' : 'primary'}" data-action="end-paused">${prompt.confirmLabel}</button>
+        <button class="button" data-action="resume">${prompt.cancelLabel}</button>
       </div>
     </dialog>`;
 }
@@ -113,11 +119,20 @@ function mountChrome(root, app, session, flow) {
   const overlay = root.querySelector('[data-paused]');
   if (overlay) {
     overlay.addEventListener('cancel', event => event.preventDefault());
-    overlay.querySelector('[data-action=resume]').addEventListener('click', () => {
-      app.store.saveSession(resumeSession(app.store.loadSession()));
-      app.refresh();
+    for (const button of overlay.querySelectorAll('[data-action=resume]')) {
+      button.addEventListener('click', () => {
+        app.store.saveSession(resumeSession(app.store.loadSession()));
+        app.refresh();
+      });
+    }
+    overlay.querySelector('[data-action=ask-end]').addEventListener('click', () => {
+      const prompt = endPrompt(flow);
+      overlay.querySelector('[data-paused-title]').textContent = prompt.title;
+      overlay.querySelector('[data-paused-note]').textContent = prompt.message;
+      overlay.querySelector('[data-paused-actions]').hidden = true;
+      overlay.querySelector('[data-paused-confirm]').hidden = false;
     });
-    overlay.querySelector('[data-action=end-paused]').addEventListener('click', () => endWorkout(app, session, flow));
+    overlay.querySelector('[data-action=end-paused]').addEventListener('click', () => endNow(app, session, flow));
     overlay.showModal();
     return () => {};
   }
@@ -147,19 +162,20 @@ function setScreen(app, session, flow) {
       <section class="set-head">
         <div>
           <h1>${exercise.nameZh}</h1>
-          <p>${exercise.nameEn} · <a href="#/exercise/${exercise.id}">看示范 ›</a></p>
+          <p>${exercise.nameEn}</p>
+          <a class="link" href="#/exercise/${exercise.id}">看示范</a>
         </div>
         ${thumb(exercise, 'large')}
       </section>
-      <p class="set-meta num"><span class="pill">第 ${position.setIndex + 1} 组 / ${target.sets}</span><span class="secondary">目标 ${F.target(target.targetMin, target.targetMax, exercise.unit)}</span>${flow.switchable().length
+      <p class="set-meta num"><b>第 ${position.setIndex + 1} 组，共 ${target.sets} 组</b><span class="secondary">目标 ${F.target(target.targetMin, target.targetMax, exercise.unit)}</span>${flow.switchable().length
         ? html`<button class="link switch" data-action="switch">换动作</button>` : ''}</p>
       ${stepper('value', exercise.unit === 'seconds' ? '秒数' : '次数', '', valueText, exercise.unit === 'seconds' ? 5 : 1, F.unitZh(exercise.unit), 'numeric')}
       ${weighted
         ? stepper('weight', '重量', defaultWeight === null
           ? html`<span class="accent">第一次做，先填一个重量</span>`
-          : `每次 ±${F.weight(exercise.increment)}`, weightText, exercise.increment, 'lb', 'decimal')
+          : '', weightText, exercise.increment, 'lb', 'decimal')
         : ''}
-      <div class="bottom-action"><button class="button primary" data-action="done">完成这组<span class="dot" aria-hidden="true">✓</span></button></div>
+      <div class="bottom-action"><button class="button primary" data-action="done">完成这组</button></div>
       ${switchSheet(app, flow)}
       ${pauseScreen(session, flow)}`,
     mount(root) {
@@ -215,7 +231,6 @@ function restScreen(app, session, flow) {
     html: html`
       ${header(session, flow)}
       <section class="rest">
-        <p class="eyebrow">休息</p>
         <div class="ring">
           <svg viewBox="0 0 290 290" aria-hidden="true">
             <circle class="track" cx="145" cy="145" r="132"/>
@@ -223,22 +238,22 @@ function restScreen(app, session, flow) {
           </svg>
           <div class="ring-text">
             <p class="countdown" data-countdown>${F.duration(secondsLeft(endsAt, session))}</p>
-            <span class="num">下一组 · 第 ${flow.position.setIndex + 1} 组</span>
+            <span>休息</span>
           </div>
         </div>
         <div class="next">
           ${thumb(next)}
-          <div class="row-text"><span>接下来</span><strong>${next.nameZh}</strong></div>
+          <div class="row-text"><strong>${next.nameZh}</strong><span class="num">接下来第 ${flow.position.setIndex + 1} 组</span></div>
           <div class="row-end num">
             ${nextWeight !== null ? html`<b>${F.number(nextWeight)}<small>lb</small></b>` : ''}
             <span>${F.target(target.targetMin, target.targetMax, next.unit)}</span>
           </div>
         </div>
-        ${flow.switchable().length ? html`<button class="link switch" data-action="switch">换一个动作</button>` : ''}
+        ${flow.switchable().length ? html`<button class="link switch" data-action="switch">换动作</button>` : ''}
       </section>
       <div class="bottom-action row-buttons">
         <button class="button" data-action="add">+30 秒</button>
-        <button class="button primary" data-action="skip">跳过</button>
+        <button class="button primary" data-action="skip">跳过休息</button>
       </div>
       ${switchSheet(app, flow)}
       ${pauseScreen(session, flow)}`,
@@ -275,12 +290,18 @@ function restScreen(app, session, flow) {
   };
 }
 
-async function endWorkout(app, session, flow) {
+function endPrompt(flow) {
   const done = flow.completedSets.length;
-  const ok = await confirmSheet(done
+  return done
     ? { title: '结束训练？', message: `已完成 ${done} / ${flow.totalSets} 组，会保存到记录里。`, confirmLabel: '结束并保存', cancelLabel: '继续训练' }
-    : { title: '结束训练？', message: '还没有完成任何一组，不会保存记录。', confirmLabel: '结束', cancelLabel: '继续训练', danger: true });
-  if (!ok) return;
+    : { title: '结束训练？', message: '还没有完成任何一组，不会保存记录。', confirmLabel: '结束', cancelLabel: '继续训练', danger: true };
+}
+
+async function endWorkout(app, session, flow) {
+  if (await confirmSheet(endPrompt(flow))) endNow(app, session, flow);
+}
+
+function endNow(app, session, flow) {
   flow.endEarly();
   finish(app, session, flow);
 }
@@ -338,7 +359,7 @@ export function doneView(app, id) {
   const { token } = store.loadSettings();
   const status = store.loadSyncStatus();
   const syncText = !token
-    ? '记录已保存在这台手机上。在「记录 → 设置」里开启同步后会备份到 GitHub。'
+    ? html`记录只保存在这台手机上。<a href="#/settings">开启 GitHub 同步</a>`
     : app.syncing
       ? '正在同步到 GitHub…'
       : status.error
@@ -348,9 +369,8 @@ export function doneView(app, id) {
   return {
     html: html`
       <section class="done">
-        <div class="done-mark" aria-hidden="true">✓</div>
         <h1>训练完成</h1>
-        ${stats([[F.duration(workout.durationSeconds), '时长'], [workout.sets.length, '组'], [F.number(F.volume(workout.sets)), '总重量 lb']])}
+        <p class="meta num"><span>${workout.sets.length} 组</span><span>用时 ${F.duration(workout.durationSeconds)}</span></p>
         <p class="section-footer">${syncText}</p>
         <a class="button primary" href="#/today">回到今天</a>
       </section>`,

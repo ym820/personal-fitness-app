@@ -13,8 +13,7 @@ export function cardioView(app) {
   return {
     html: html`
       <nav class="navbar"><a class="back" href="#/today">‹ 今天</a></nav>
-      <p class="eyebrow">${F.dateShort(new Date().toISOString())}</p>
-      <h1 class="large-title">有氧</h1>
+      <h1 class="large-title">记录有氧</h1>
       <div class="chips" role="radiogroup" aria-label="类型">
         ${CARDIO_TYPES.map(t => html`<label class="chip">
           <input type="radio" name="type" value="${t.id}" ${t.id === type ? 'checked' : ''}><span>${t.nameZh}</span>
@@ -22,8 +21,7 @@ export function cardioView(app) {
       </div>
       ${stepper('minutes', '时长', '', String(minutes), 5, '分钟', 'numeric')}
       ${stepper('distance', '距离', '可不填', '', 0.5, '英里', 'decimal')}
-      ${stepper('calories', '卡路里', '可不填，看器械或手表', '', 10, '千卡', 'numeric')}
-      <p class="section-footer">做完有氧再记。有氧不影响力量训练的 A / B 顺序。</p>
+      ${stepper('calories', '卡路里', '可不填', '', 10, '千卡', 'numeric')}
       <div class="bottom-action">
         <button class="button primary" data-action="save">保存</button>
       </div>`,
