@@ -21,21 +21,22 @@ export function posterTile(episode, step) {
 }
 
 /**
- * B 站外链播放器，从这一段的起点自动播放。同一个地址，手机上会转到另一个播放器，两边认的参数不一样：
+ * B 站外链播放器，从这一段的起点放，autoplay 是加载完自己放还是等人点。同一个地址，手机上会转到另一个播放器，两边认的参数不一样：
  * 手机版要同时有 aid 和 cid，只给 bvid 会去查视频信息，被拦下后就放「非常抱歉」的报错视频；
- * autoplay 只认 true；后面几个参数只有手机版认，电脑版关弹幕用 danmaku=0。
+ * autoplay 只认 true 和 false；后面几个参数只有手机版认，电脑版关弹幕用 danmaku=0。
  * 不能自动出声时，autoplayMode=unmuted 是停在开头等人点，点了就有声音；
  * 不写的话有时停住、有时静音放，静音后要先暂停才能点到喇叭。
+ * useHls 是分段加载，只有 iPhone 用得上：默认的 mp4 要先下完整个视频的索引，10 Mbps 下点了要等 1 到 9 秒，分段后稳定在 2 到 3 秒。
  */
-export const clipURL = (episode, step) =>
+export const clipURL = (episode, step, autoplay = true) =>
   `https://player.bilibili.com/player.html?bvid=${episode.id}&aid=${episode.aid}&cid=${episode.cid}`
-  + `&t=${step.start}&autoplay=true&danmaku=0`
-  + `&endTime=${step.end}&autoplayMode=unmuted&danmakuClosed=true&noToast=true`;
+  + `&t=${step.start}&autoplay=${autoplay}&danmaku=0`
+  + `&endTime=${step.end}&autoplayMode=unmuted&danmakuClosed=true&noToast=true&useHls=true`;
 
 /** B 站会不会转到手机版播放器，判断方法和它自己的一样 */
 export const usesPhonePlayer = userAgent => /AppleWebKit.*Mobile/.test(userAgent);
 
-/** iPhone 不让网页自动出声，播放器会停在开头，等人点了才放 */
+/** iPhone 不让网页自动出声，得直接点到播放器上才放 */
 export const waitsForTap = userAgent => /iPhone|iPad|iPod/.test(userAgent);
 
 /** 刚打开就点了播放器，多半是没能自动播放、手动点的开始 */

@@ -1,6 +1,6 @@
 import { html } from '../dom.js';
 import { thumbnailURL, watchURL } from '../catalog.js';
-import { posterTile, stepIndex } from '../guide.js';
+import { posterTile, stepIndex, waitsForTap } from '../guide.js';
 import * as F from '../format.js';
 import { mountBack } from './common.js';
 import { mountDrawer } from './drawer.js';
@@ -24,7 +24,7 @@ export function mountCovers(root) {
   for (const image of root.querySelectorAll('[data-cover]')) image.addEventListener('error', () => image.remove());
 }
 
-/** 一集教学：上面放视频，下面的卡片一个动作一张，左右滑动，往下拖可以收起来。第几张写在网址里，刷新后还在原处 */
+/** 一集教学：上面放视频，下面的卡片一个动作一张，左右滑动，往上拉看要点。第几张写在网址里，刷新后还在原处 */
 export function guideView(app, number, stepText) {
   const episode = app.catalog.episode(Number(number));
   if (!episode) return { html: html`<p class="empty">找不到这一集</p>` };
@@ -44,11 +44,11 @@ export function guideView(app, number, stepText) {
 
   let current = stepIndex(episode, stepText);
   return {
-    html: html`<div class="lesson">
+    html: html`<div class="lesson folded">
       <button class="lesson-back" data-action="back">‹ 返回</button>
-      <div class="stage"><div class="stage-video" data-video></div></div>
+      <div class="stage"><div class="stage-video" data-video><div class="stage-player"></div><div class="stage-cover"></div></div></div>
       <div class="lesson-sheet">
-        <button class="grabber" aria-label="动作要点" aria-expanded="true"></button>
+        <button class="grabber" aria-label="动作要点" aria-expanded="false"></button>
         <div class="steps" data-steps style="--count: ${steps.length}; --at: ${current}">
           ${steps.map((step, i) => html`<button data-step="${i}" aria-label="第 ${i + 1} 个动作，${step.nameZh}"></button>`)}
         </div>
@@ -59,9 +59,12 @@ export function guideView(app, number, stepText) {
       mountBack(root, app, '#/library');
       const pager = root.querySelector('[data-pager]');
       const video = root.querySelector('[data-video]');
+      const [player, cover] = video.children;
       const bar = root.querySelector('[data-steps]');
       const buttons = [...bar.children];
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      /** iPhone 上要直接点到播放器才能出声，所以提前在封面底下加载好 */
+      const tapToPlay = waitsForTap(navigator.userAgent);
       /** 点过播放之后，翻到哪个动作就接着放哪个 */
       let watching = false;
       let stopClip = null;
@@ -73,14 +76,18 @@ export function guideView(app, number, stepText) {
         pager.scrollTo({ left: i * pager.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
       };
 
-      /** 视频的位置换成封面，上面叠播放按钮或者放完后的提示 */
-      const showCover = content => {
+      /** 拿走播放器，盖上封面，上面叠 content。state 决定封面怎么显示、点到哪里，见 app.css */
+      const showCover = (state, content) => {
         stopClip?.();
         stopClip = null;
-        video.innerHTML = String(html`${poster(episode, steps[current])}${content}`);
-        mountPoster(video, episode);
+        player.innerHTML = '';
+        video.querySelector('.asking')?.remove();
+        cover.innerHTML = String(html`${poster(episode, steps[current])}${content}`);
+        cover.dataset.state = state;
+        mountPoster(cover, episode);
       };
-      const showPlay = () => showCover(playButton(steps[current]));
+      /** 停稳后会马上开始加载的，先转圈，不闪一下播放键 */
+      const showPlay = () => showCover(navigator.onLine && (tapToPlay || watching) ? 'loading' : 'idle', playButton(steps[current]));
       const finished = (extraClass = '') => html`<div class="stage-end ${extraClass}" role="status">
         ${current + 1 < steps.length ? html`<button class="primary" data-action="next">下一个动作</button>` : ''}
         <button data-action="play">重播</button>
@@ -89,25 +96,36 @@ export function guideView(app, number, stepText) {
         <p>没有网络</p>
         <button class="primary" data-action="play">重试</button>
       </div>`;
-      const play = () => {
-        watching = true;
-        if (!navigator.onLine) return showCover(offline);
-        stopClip?.();
-        stopClip = playClip(video, {
+      /** 加载这个动作的播放器，封面等画面好了再淡出 */
+      const load = () => {
+        if (cover.dataset.state !== 'loading') showCover('loading', playButton(steps[current]));
+        stopClip = playClip(player, {
           episode,
           step: steps[current],
-          onEnd: () => showCover(finished()),
-          onAsk: () => video.insertAdjacentHTML('beforeend', String(finished('asking'))),
-          onLeave: showPlay,
+          tapToPlay,
+          onChange(state) {
+            if (state === 'ended') showCover('ended', finished());
+            else if (state === 'asking') video.insertAdjacentHTML('beforeend', String(finished('asking')));
+            else if (state === 'left') showCover('idle', playButton(steps[current]));
+            else cover.dataset.state = state;
+          },
         });
+      };
+      const play = () => {
+        watching = true;
+        if (navigator.onLine) load();
+        else showCover('ended', offline);
       };
       video.addEventListener('click', event => {
         const action = event.target.closest('[data-action]')?.dataset.action;
-        if (action === 'play') play();
+        if (action === 'play' && !['loading', 'starting'].includes(cover.dataset.state)) play();
         if (action === 'next') goTo(current + 1);
+        // 点偏了，落在播放器外面那圈：播放键跳一下，告诉人往哪点
+        if (event.target === cover && !reducedMotion.matches) cover.querySelector('svg').animate({ scale: [1, 1.15, 1] }, 250);
       });
 
       showPlay();
+      if (tapToPlay && navigator.onLine) load();
       mark();
       pager.scrollLeft = current * pager.clientWidth;
       // 顶上的指示条跟着手指走；翻过一半就算到了新的一张
@@ -126,7 +144,7 @@ export function guideView(app, number, stepText) {
         // 停稳了再放：从第 1 个跳到第 5 个时，中间经过的不用加载
         clearTimeout(settling);
         settling = setTimeout(() => {
-          if (changed && watching) play();
+          if (changed && navigator.onLine && (tapToPlay || watching)) load();
           changed = false;
         }, 160);
       }, { passive: true });
@@ -155,7 +173,7 @@ export function guideView(app, number, stepText) {
 
 function poster(episode, step) {
   const { src, left, top } = posterTile(episode, step);
-  return html`<img class="poster" src="${src}" alt="" referrerpolicy="no-referrer" style="left: ${left}%; top: ${top}%">`;
+  return html`<div class="poster-frame"><img class="poster" src="${src}" alt="" referrerpolicy="no-referrer" style="left: ${left}%; top: ${top}%"></div>`;
 }
 
 /** 预览图加载不了就换成这一集的封面，还不行就只留底色 */
@@ -173,6 +191,7 @@ function playButton(step) {
   const length = F.duration(step.end - step.start);
   return html`<button class="stage-play" data-action="play" aria-label="看${step.nameZh}的讲解，时长 ${length}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+    <span class="stage-wait"></span>
     <span class="video-duration">${length}</span>
   </button>`;
 }
